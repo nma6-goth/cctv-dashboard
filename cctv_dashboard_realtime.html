@@ -1,0 +1,1128 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>รายงานสำรวจกล้องวงจรปิด (CCTV) โรงเรียน · สพป.นครราชสีมา เขต 6</title>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700;800&family=Noto+Serif+Thai:wght@600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root {
+  --white: #ffffff;
+  --bg: #f5f7fa;
+  --bg2: #eef1f6;
+  --surface: #ffffff;
+  --border: #e2e8f0;
+  --border2: #cbd5e1;
+  --blue: #1a56db;
+  --blue-light: #eff6ff;
+  --blue-mid: #bfdbfe;
+  --green: #059669;
+  --green-light: #ecfdf5;
+  --red: #dc2626;
+  --red-light: #fef2f2;
+  --amber: #d97706;
+  --amber-light: #fffbeb;
+  --purple: #7c3aed;
+  --purple-light: #f5f3ff;
+  --slate: #1e293b;
+  --slate2: #334155;
+  --slate3: #64748b;
+  --slate4: #94a3b8;
+  --slate5: #cbd5e1;
+  --radius: 14px;
+  --radius-sm: 8px;
+  --shadow: 0 1px 3px rgba(0,0,0,.06), 0 1px 2px rgba(0,0,0,.04);
+  --shadow-md: 0 4px 16px rgba(0,0,0,.07), 0 2px 6px rgba(0,0,0,.04);
+  --shadow-lg: 0 10px 40px rgba(0,0,0,.1), 0 4px 12px rgba(0,0,0,.05);
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--slate);
+  font-family: 'Sarabun', sans-serif;
+  font-size: 15px;
+  line-height: 1.6;
+  min-height: 100vh;
+}
+
+/* ===== HEADER ===== */
+.header {
+  background: var(--white);
+  border-bottom: 1px solid var(--border);
+  padding: 0 24px;
+  position: sticky; top:0; z-index:100;
+  box-shadow: var(--shadow);
+}
+.header-inner {
+  max-width: 1400px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 72px;
+}
+.logo-wrap {
+  width: 56px; height: 56px;
+  border-radius: 14px;
+  overflow: hidden;
+  background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+  border: 1.5px solid var(--blue-mid);
+  box-shadow: 0 2px 8px rgba(26,86,219,.12);
+}
+.header-text { flex:1; min-width:0; }
+.header-text h1 {
+  font-family: 'Noto Serif Thai', serif;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--slate);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.header-text p {
+  font-size: 12.5px;
+  color: var(--slate3);
+  margin-top: 1px;
+}
+.header-right { display:flex; align-items:center; gap:10px; flex-shrink:0; }
+.sync-pill {
+  display: flex; align-items:center; gap:7px;
+  padding: 6px 14px; border-radius: 20px;
+  font-size: 12.5px; font-weight: 600;
+  border: 1px solid #6ee7b7;
+  background: var(--green-light); color: var(--green);
+  transition: background .3s, color .3s, border-color .3s;
+}
+.sync-pill.loading {
+  background: var(--amber-light); color: var(--amber);
+  border-color: #fde68a;
+}
+.sync-pill.error {
+  background: var(--red-light); color: var(--red);
+  border-color: #fecaca;
+}
+.sync-dot {
+  width: 8px; height: 8px; border-radius: 50%; flex-shrink:0;
+  background: var(--green);
+  transition: background .3s;
+}
+.sync-pill.loading .sync-dot { background: var(--amber); animation: spin-dot 1s linear infinite; }
+.sync-pill.error .sync-dot { background: var(--red); animation: none; }
+.sync-pill:not(.loading):not(.error) .sync-dot { animation: pulse 2s infinite; }
+@keyframes spin-dot {
+  0%   { opacity:1; }
+  50%  { opacity:.2; }
+  100% { opacity:1; }
+}
+.countdown-bar {
+  height: 2px; background: var(--border);
+  border-radius: 1px; overflow: hidden; margin-top: 6px;
+}
+.countdown-fill {
+  height: 100%; background: var(--blue);
+  border-radius: 1px; transition: width 1s linear;
+}
+@keyframes pulse {
+  0%,100%{opacity:1} 50%{opacity:.4}
+}
+.date-pill {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  color: var(--slate3);
+  padding: 6px 14px; border-radius: 20px;
+  font-size: 12px;
+}
+
+/* ===== CONTAINER ===== */
+.container {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 28px 24px;
+}
+
+/* ===== SECTION HEADER ===== */
+.section-header {
+  display: flex; align-items:center; gap:8px;
+  margin-bottom: 16px;
+}
+.section-header h2 {
+  font-size: 14px; font-weight: 700;
+  color: var(--slate2);
+  letter-spacing: .3px;
+}
+.section-header .line {
+  flex:1; height:1px; background:var(--border);
+}
+
+/* ===== KPI CARDS ===== */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4,1fr);
+  gap: 16px;
+  margin-bottom: 28px;
+}
+.kpi-card {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 22px 20px 18px;
+  box-shadow: var(--shadow);
+  display: flex; flex-direction:column;
+  transition: box-shadow .2s, transform .2s;
+  animation: fadeUp .4s ease both;
+}
+.kpi-card:hover {
+  box-shadow: var(--shadow-md);
+  transform: translateY(-2px);
+}
+.kpi-card:nth-child(1){animation-delay:.04s}
+.kpi-card:nth-child(2){animation-delay:.08s}
+.kpi-card:nth-child(3){animation-delay:.12s}
+.kpi-card:nth-child(4){animation-delay:.16s}
+
+.kpi-top {
+  display: flex; justify-content:space-between; align-items:flex-start;
+  margin-bottom: 12px;
+}
+.kpi-icon {
+  width: 44px; height: 44px;
+  border-radius: 12px;
+  display: flex; align-items:center; justify-content:center;
+  font-size: 22px;
+}
+.kpi-icon.blue { background: var(--blue-light); }
+.kpi-icon.amber { background: var(--amber-light); }
+.kpi-icon.green { background: var(--green-light); }
+.kpi-icon.red { background: var(--red-light); }
+
+.kpi-badge {
+  font-size: 11px; font-weight: 600;
+  padding: 3px 8px; border-radius: 6px;
+  letter-spacing: .3px;
+}
+.kpi-badge.up { background: var(--green-light); color: var(--green); }
+.kpi-badge.down { background: var(--red-light); color: var(--red); }
+.kpi-badge.neutral { background: var(--bg2); color: var(--slate3); }
+
+.kpi-value {
+  font-size: 36px; font-weight: 800;
+  line-height: 1;
+  letter-spacing: -1px;
+}
+.kpi-value.blue { color: var(--blue); }
+.kpi-value.amber { color: var(--amber); }
+.kpi-value.green { color: var(--green); }
+.kpi-value.red { color: var(--red); }
+
+.kpi-label {
+  font-size: 13.5px; font-weight: 500;
+  color: var(--slate2);
+  margin-top: 6px;
+}
+.kpi-sub {
+  font-size: 12px; color: var(--slate4);
+  margin-top: 3px;
+}
+.kpi-progress {
+  margin-top: 14px;
+  height: 4px; background: var(--border);
+  border-radius: 2px; overflow: hidden;
+}
+.kpi-progress-fill {
+  height: 100%; border-radius: 2px;
+}
+
+/* ===== CHARTS LAYOUT ===== */
+.charts-row { display:grid; gap:16px; margin-bottom:28px; }
+.charts-row.col2 { grid-template-columns: 1.4fr 1fr; }
+.charts-row.col3 { grid-template-columns: 1.2fr 1fr 1fr; }
+.charts-row.col2-eq { grid-template-columns: 1fr 1fr; }
+
+.card {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px 22px;
+  box-shadow: var(--shadow);
+  animation: fadeUp .5s ease both;
+}
+.card-title {
+  font-size: 13.5px; font-weight: 700;
+  color: var(--slate2);
+  margin-bottom: 18px;
+  display: flex; align-items:center; gap:8px;
+}
+.card-title .icon-sm {
+  width: 28px; height: 28px;
+  border-radius: 8px;
+  display: flex; align-items:center; justify-content:center;
+  font-size: 15px;
+}
+.card-title .icon-sm.blue { background: var(--blue-light); }
+.card-title .icon-sm.green { background: var(--green-light); }
+.card-title .icon-sm.amber { background: var(--amber-light); }
+.card-title .icon-sm.red { background: var(--red-light); }
+.card-title .icon-sm.purple { background: var(--purple-light); }
+
+/* ===== PROGRESS BARS ===== */
+.bar-list { display:flex; flex-direction:column; gap:11px; }
+.bar-row-label {
+  display:flex; justify-content:space-between; align-items:center;
+  font-size: 13px; margin-bottom: 5px;
+}
+.bar-row-label .name { color: var(--slate2); font-weight:500; }
+.bar-row-label .count { color: var(--slate3); font-size:12px; }
+.bar-track {
+  height: 7px; background: var(--bg2);
+  border-radius: 4px; overflow: hidden;
+}
+.bar-fill {
+  height: 100%; border-radius: 4px;
+  transition: width 1.2s cubic-bezier(.25,.8,.25,1);
+}
+
+/* ===== STATUS INDICATORS ===== */
+.status-trio {
+  display: grid; grid-template-columns:1fr 1fr 1fr;
+  gap: 10px; margin-bottom: 18px;
+}
+.status-box {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px 10px;
+  text-align: center;
+}
+.status-box .pct {
+  font-size: 24px; font-weight: 800;
+  line-height: 1;
+}
+.status-box .lbl {
+  font-size: 11px; color: var(--slate3);
+  margin-top: 4px; line-height:1.3;
+}
+.status-box.good .pct { color: var(--green); }
+.status-box.warn .pct { color: var(--amber); }
+.status-box.info .pct { color: var(--blue); }
+
+/* ===== MINI TAGS ===== */
+.chip {
+  display: inline-flex; align-items:center; gap:4px;
+  padding: 2px 8px; border-radius: 5px;
+  font-size: 11.5px; font-weight: 600;
+  border: 1px solid transparent;
+}
+.chip.yes { background:var(--green-light); color:var(--green); border-color:#a7f3d0; }
+.chip.no  { background:var(--red-light); color:var(--red); border-color:#fecaca; }
+.chip.na  { background:var(--bg2); color:var(--slate4); border-color:var(--border); }
+.chip.size { background:var(--blue-light); color:var(--blue); border-color:var(--blue-mid); }
+.chip.prob { background:var(--amber-light); color:var(--amber); border-color:#fde68a; }
+.chip.need { background:var(--purple-light); color:var(--purple); border-color:#ddd6fe; }
+
+/* ===== TABLE ===== */
+.table-controls {
+  display:flex; gap:10px; margin-bottom:14px; flex-wrap:wrap;
+}
+.search-wrap {
+  flex:1; min-width:200px;
+  position:relative;
+}
+.search-icon {
+  position:absolute; left:12px; top:50%; transform:translateY(-50%);
+  color:var(--slate4); font-size:15px; pointer-events:none;
+}
+.search-box {
+  width:100%;
+  background:var(--white); border:1px solid var(--border2);
+  border-radius: var(--radius-sm);
+  padding: 9px 12px 9px 36px;
+  color: var(--slate); font-family:'Sarabun',sans-serif; font-size:14px;
+  outline:none; transition:border-color .2s, box-shadow .2s;
+}
+.search-box:focus {
+  border-color: var(--blue);
+  box-shadow: 0 0 0 3px rgba(26,86,219,.1);
+}
+.filter-select {
+  background: var(--white); border:1px solid var(--border2);
+  border-radius: var(--radius-sm);
+  padding: 9px 14px; color:var(--slate);
+  font-family:'Sarabun',sans-serif; font-size:13.5px;
+  outline:none; cursor:pointer; transition:border-color .2s;
+  appearance:none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  padding-right: 32px;
+}
+.filter-select:focus { border-color:var(--blue); }
+
+.table-wrap {
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  overflow: hidden;
+  overflow-x: auto;
+  box-shadow: var(--shadow);
+}
+table { width:100%; border-collapse:collapse; min-width:900px; }
+thead tr { background: var(--bg2); }
+th {
+  padding: 11px 14px;
+  font-size: 11.5px; font-weight: 700;
+  letter-spacing: .5px; text-transform: uppercase;
+  color: var(--slate3);
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+  text-align: left;
+}
+td {
+  padding: 11px 14px;
+  font-size: 13px;
+  color: var(--slate);
+  border-bottom: 1px solid var(--border);
+  vertical-align: middle;
+}
+tbody tr:last-child td { border-bottom: none; }
+tbody tr:hover td { background: #f8fafc; }
+
+.num { font-weight: 700; font-size: 14px; }
+.num.total { color: var(--blue); }
+.num.good { color: var(--green); }
+.num.bad { color: var(--red); }
+.school-name { font-weight: 600; color: var(--slate); }
+
+/* ===== PAGINATION ===== */
+.table-footer {
+  display: flex; align-items:center; justify-content:space-between;
+  margin-top: 14px; flex-wrap: wrap; gap: 10px;
+}
+.page-info { font-size:13px; color:var(--slate4); }
+.pagination { display:flex; gap:6px; flex-wrap:wrap; }
+.page-btn {
+  background: var(--white);
+  border: 1px solid var(--border2);
+  color: var(--slate3);
+  padding: 6px 12px; border-radius: var(--radius-sm);
+  cursor:pointer; font-size:13px;
+  font-family:'Sarabun',sans-serif;
+  transition: .15s;
+}
+.page-btn:hover { background:var(--bg2); border-color:var(--slate4); }
+.page-btn.active {
+  background:var(--blue); border-color:var(--blue);
+  color:#fff;
+}
+
+/* ===== FOOTER ===== */
+.footer {
+  text-align:center; padding:24px;
+  font-size:12.5px; color:var(--slate4);
+  border-top:1px solid var(--border);
+  margin-top:8px;
+}
+.footer a { color:var(--blue); text-decoration:none; }
+
+/* ===== ANIMATIONS ===== */
+@keyframes fadeUp {
+  from { opacity:0; transform:translateY(12px); }
+  to   { opacity:1; transform:translateY(0); }
+}
+
+/* ===== RESPONSIVE ===== */
+@media (max-width:1100px) {
+  .kpi-grid { grid-template-columns:1fr 1fr; }
+  .charts-row.col2, .charts-row.col3 { grid-template-columns:1fr; }
+}
+@media (max-width:640px) {
+  .kpi-grid { grid-template-columns:1fr 1fr; }
+  .header-right .date-pill { display:none; }
+  .header-text h1 { font-size:14px; }
+  .container { padding:16px; }
+  .charts-row.col2-eq { grid-template-columns:1fr; }
+  .kpi-value { font-size:28px; }
+  .status-trio { grid-template-columns:1fr 1fr 1fr; }
+}
+@media (max-width:400px) {
+  .kpi-grid { grid-template-columns:1fr; }
+  .header-right { display:none; }
+}
+
+/* ===== DIVIDER LINE ===== */
+.divider { height:1px; background:var(--border); margin:28px 0; }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="header">
+  <div class="header-inner">
+    <div class="logo-wrap">
+      <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" style="width:80%;height:80%">
+        <!-- Body กล้อง -->
+        <rect x="6" y="20" width="36" height="24" rx="5" fill="#1a56db"/>
+        <!-- เลนส์ด้านหน้า -->
+        <circle cx="42" cy="32" r="9" fill="#0f3a8a" stroke="#1a56db" stroke-width="1.5"/>
+        <circle cx="42" cy="32" r="5.5" fill="#1e4fc2"/>
+        <circle cx="42" cy="32" r="3" fill="#0a1f5c"/>
+        <circle cx="40.5" cy="30.5" r="1.2" fill="white" opacity="0.6"/>
+        <!-- ไฟ LED -->
+        <circle cx="13" cy="27" r="2.2" fill="#00e676"/>
+        <circle cx="13" cy="27" r="1.2" fill="#69ffb0"/>
+        <!-- ช่องระบาย -->
+        <line x1="20" y1="26" x2="20" y2="38" stroke="#4d7ede" stroke-width="1.5" stroke-linecap="round"/>
+        <line x1="25" y1="26" x2="25" y2="38" stroke="#4d7ede" stroke-width="1.5" stroke-linecap="round"/>
+        <line x1="30" y1="26" x2="30" y2="38" stroke="#4d7ede" stroke-width="1.5" stroke-linecap="round"/>
+        <!-- ขา/แขนยึด -->
+        <rect x="16" y="44" width="14" height="4" rx="2" fill="#0f3a8a"/>
+        <rect x="21" y="48" width="4" height="7" rx="2" fill="#0f3a8a"/>
+        <rect x="14" y="54" width="20" height="3" rx="1.5" fill="#0a1f5c"/>
+        <!-- สัญญาณ wifi/wireless บนกล้อง -->
+        <path d="M50 22 Q56 28 50 34" stroke="#60a5fa" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+        <path d="M53 19 Q62 28 53 37" stroke="#93c5fd" stroke-width="1.5" stroke-linecap="round" fill="none" opacity="0.6"/>
+      </svg>
+    </div>
+    <div class="header-text">
+      <h1>รายงานสำรวจกล้องวงจรปิด (CCTV) โรงเรียน</h1>
+      <p>สำนักงานเขตพื้นที่การศึกษาประถมศึกษานครราชสีมา เขต 6</p>
+    </div>
+    <div class="header-right">
+      <div class="sync-pill loading" id="syncPill">
+        <span class="sync-dot" id="syncDot"></span>
+        <span id="syncLabel">กำลังโหลด...</span>
+      </div>
+      <div class="date-pill" id="lastUpdated" style="font-size:11.5px">🔄 —</div>
+    </div>
+  </div>
+</header>
+<div class="countdown-bar"><div class="countdown-fill" id="countdownFill" style="width:100%"></div></div>
+
+<div class="container">
+
+  <!-- KPI -->
+  <div class="section-header">
+    <h2>📊 ภาพรวมข้อมูล</h2>
+    <div class="line"></div>
+  </div>
+  <div class="kpi-grid">
+    <div class="kpi-card">
+      <div class="kpi-top">
+        <div class="kpi-icon blue">🏫</div>
+        <span class="kpi-badge neutral" id="badgeDistrict">6 อำเภอ</span>
+      </div>
+      <div class="kpi-value blue" id="kpiSchools">0</div>
+      <div class="kpi-label">โรงเรียนที่ตอบแบบสำรวจ</div>
+      <div class="kpi-sub">ข้อมูลล่าสุด 23–25 มี.ค. 2569</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-top">
+        <div class="kpi-icon amber">📷</div>
+        <span class="kpi-badge neutral">ตัว</span>
+      </div>
+      <div class="kpi-value amber" id="kpiTotal">0</div>
+      <div class="kpi-label">กล้องวงจรปิดทั้งหมด</div>
+      <div class="kpi-sub">เฉลี่ย <span id="avgCam">0</span> ตัว/โรงเรียน</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-top">
+        <div class="kpi-icon green">✅</div>
+        <span class="kpi-badge up" id="kpiWorkingPct">0%</span>
+      </div>
+      <div class="kpi-value green" id="kpiWorking">0</div>
+      <div class="kpi-label">กล้องที่ใช้งานได้</div>
+      <div class="kpi-sub">ของกล้องทั้งหมด</div>
+      <div class="kpi-progress"><div class="kpi-progress-fill" id="progressWorking" style="background:#059669"></div></div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-top">
+        <div class="kpi-icon red">🔧</div>
+        <span class="kpi-badge down" id="kpiBrokenPct">0%</span>
+      </div>
+      <div class="kpi-value red" id="kpiBroken">0</div>
+      <div class="kpi-label">กล้องที่ชำรุด/ไม่ใช้งาน</div>
+      <div class="kpi-sub">ของกล้องทั้งหมด</div>
+      <div class="kpi-progress"><div class="kpi-progress-fill" id="progressBroken" style="background:#dc2626"></div></div>
+    </div>
+  </div>
+
+  <!-- ROW 1: District bar + Size donut -->
+  <div class="section-header">
+    <h2>📈 สถิติตามพื้นที่</h2>
+    <div class="line"></div>
+  </div>
+  <div class="charts-row col2">
+    <div class="card">
+      <div class="card-title"><span class="icon-sm blue">📍</span> จำนวนกล้องตามอำเภอ</div>
+      <canvas id="chartDistrict" height="200"></canvas>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="icon-sm amber">🏫</span> ขนาดโรงเรียน</div>
+      <div style="max-width:240px;margin:0 auto">
+        <canvas id="chartSize" height="220"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- ROW 2: recorder + duration + status+distcount -->
+  <div class="charts-row col3">
+    <div class="card">
+      <div class="card-title"><span class="icon-sm purple">💾</span> ระบบบันทึกภาพ</div>
+      <canvas id="chartRecorder" height="220"></canvas>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="icon-sm amber">⏱</span> ระยะเวลาเก็บข้อมูล</div>
+      <div class="bar-list" id="durationList"></div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="icon-sm green">📡</span> สถานะโครงสร้าง</div>
+      <div class="status-trio">
+        <div class="status-box good">
+          <div class="pct" id="statusMobile">0%</div>
+          <div class="lbl">ดูผ่าน<br>มือถือ</div>
+        </div>
+        <div class="status-box good">
+          <div class="pct" id="statusNet">0%</div>
+          <div class="lbl">มี<br>อินเทอร์เน็ต</div>
+        </div>
+        <div class="status-box info">
+          <div class="pct" id="statusAdmin">0%</div>
+          <div class="lbl">มี<br>ผู้ดูแล</div>
+        </div>
+      </div>
+      <div class="card-title" style="margin-top:8px;margin-bottom:10px"><span class="icon-sm blue">🗺</span> โรงเรียนตามอำเภอ</div>
+      <div class="bar-list" id="distCountList"></div>
+    </div>
+  </div>
+
+  <!-- ROW 3: Problems + Needs -->
+  <div class="section-header">
+    <h2>🔍 ปัญหาและความต้องการ</h2>
+    <div class="line"></div>
+  </div>
+  <div class="charts-row col2-eq">
+    <div class="card">
+      <div class="card-title"><span class="icon-sm red">⚠️</span> ปัญหาที่พบ (สูงสุด→ต่ำสุด)</div>
+      <div class="bar-list" id="problemList"></div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="icon-sm purple">📋</span> ความต้องการของโรงเรียน</div>
+      <div class="bar-list" id="needsList"></div>
+    </div>
+  </div>
+
+  <!-- TABLE -->
+  <div class="section-header">
+    <h2>📋 รายชื่อโรงเรียนทั้งหมด</h2>
+    <div class="line"></div>
+  </div>
+  <div class="table-controls">
+    <div class="search-wrap">
+      <span class="search-icon">🔍</span>
+      <input class="search-box" type="text" id="searchBox" placeholder="ค้นหาชื่อโรงเรียน...">
+    </div>
+    <select class="filter-select" id="filterDistrict">
+      <option value="">🗺 ทุกอำเภอ</option>
+    </select>
+    <select class="filter-select" id="filterSize">
+      <option value="">📐 ทุกขนาด</option>
+      <option value="เล็ก">เล็ก</option>
+      <option value="กลาง">กลาง</option>
+      <option value="ใหญ่">ใหญ่</option>
+    </select>
+    <select class="filter-select" id="filterProblem">
+      <option value="">⚠️ ทุกปัญหา</option>
+      <option value="กล้องไม่พอ">กล้องไม่พอ</option>
+      <option value="ชำรุด">ชำรุด</option>
+      <option value="ไม่มีงบ">ไม่มีงบ</option>
+      <option value="ภาพไม่ชัด">ภาพไม่ชัด</option>
+    </select>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>ชื่อโรงเรียน</th>
+          <th>อำเภอ</th>
+          <th>ขนาด</th>
+          <th>ทั้งหมด</th>
+          <th>ใช้ได้</th>
+          <th>ชำรุด</th>
+          <th>บันทึก</th>
+          <th>มือถือ</th>
+          <th>เน็ต</th>
+          <th>ผู้ดูแล</th>
+          <th>ปัญหา</th>
+          <th>ความต้องการ</th>
+        </tr>
+      </thead>
+      <tbody id="tableBody"></tbody>
+    </table>
+  </div>
+  <div class="table-footer">
+    <div class="page-info" id="pageInfo"></div>
+    <div class="pagination" id="pagination"></div>
+  </div>
+
+</div>
+
+<footer class="footer">
+  <div>แบบสำรวจข้อมูลกล้องวงจรปิด (CCTV) · <a href="https://www.nma6.go.th" target="_blank">สพป.นครราชสีมา เขต 6</a> · อัปเดตแบบ Real-time จาก Google Sheets</div>
+  <div style="margin-top:6px;font-size:12px;color:#94a3b8">พัฒนาโดย คมกฤช มุมไธสง &nbsp;·&nbsp; กลุ่มส่งเสริมการจัดการศึกษา</div>
+</footer>
+
+<script>
+// ============================================================
+// CONFIG
+// ============================================================
+const SHEET_ID   = '1NU2XV3nTSlNE-5v9zbxWbfOiU8Byfx3Yt7SdbQlGTng';
+const SHEET_NAME = 'Sheet1';
+const REFRESH_SEC = 60;  // refresh ทุก 60 วินาที
+
+// Google Sheets public CSV endpoint (ไม่ต้อง API key)
+const CSV_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(SHEET_NAME)}`;
+
+// ============================================================
+// STATE
+// ============================================================
+let rawData    = [];
+let filtered   = [];
+let page       = 1;
+const ROWS     = 15;
+let charts     = {};
+let countdown  = REFRESH_SEC;
+let timerID    = null;
+let countdownID= null;
+
+const districts = ['คง','บัวใหญ่','บ้านเหลื่อม','แก้งสนามนาง','สีดา','บัวลาย'];
+const dColors   = ['#1a56db','#059669','#d97706','#7c3aed','#dc2626','#0891b2'];
+
+// ============================================================
+// CSV PARSER — รองรับ field ที่มี comma ใน quotes
+// ============================================================
+function parseCSV(text) {
+  const rows = [];
+  const lines = text.split(/\r?\n/);
+  for (const line of lines) {
+    if (!line.trim()) continue;
+    const cols = [];
+    let cur = '', inQ = false;
+    for (let i = 0; i < line.length; i++) {
+      const ch = line[i];
+      if (ch === '"') {
+        if (inQ && line[i+1] === '"') { cur += '"'; i++; }
+        else inQ = !inQ;
+      } else if (ch === ',' && !inQ) {
+        cols.push(cur.trim()); cur = '';
+      } else {
+        cur += ch;
+      }
+    }
+    cols.push(cur.trim());
+    rows.push(cols);
+  }
+  return rows;
+}
+
+// ============================================================
+// MAP CSV ROW → OBJECT  (ตาม header row ของ sheet)
+// cols: 0=วันที่, 1=ชื่อโรงเรียน, 2=อำเภอ, 3=ขนาด, 4=ผู้ให้ข้อมูล
+//       5=ตำแหน่ง, 6=เบอร์, 7=ทั้งหมด, 8=ใช้งานได้, 9=ชำรุด
+//       10=ประเภทระบบ, 11=ระบบบันทึก, 12=ระยะเวลา, 13=ตำแหน่งติดตั้ง
+//       14=ดูมือถือ, 15=อินเทอร์เน็ต, 16=ผู้ดูแล, 17=ชื่อผู้ดูแล
+//       18=ปัญหา, 19=ความต้องการ, 20=ข้อเสนอแนะ, 21=URL รูปภาพ
+// ============================================================
+function mapRow(cols) {
+  if (cols.length < 12) return null;
+  const school = cols[1] || '';
+  if (!school || school === 'ชื่อโรงเรียน') return null; // skip header/empty
+  return {
+    school   : school,
+    district : cols[2] || '',
+    size     : cols[3] || '',
+    total    : parseInt(cols[7])  || 0,
+    working  : parseInt(cols[8])  || 0,
+    broken   : parseInt(cols[9])  || 0,
+    recorder : cols[11] || '—',
+    duration : cols[12] || '—',
+    mobile   : cols[14] || '',
+    internet : cols[15] || '',
+    admin    : cols[16] || '',
+    problem  : cols[18] || '',
+    need     : cols[19] || '',
+  };
+}
+
+// ============================================================
+// FETCH DATA FROM GOOGLE SHEETS
+// ============================================================
+async function fetchData() {
+  setSyncState('loading', 'กำลังอัปเดต...');
+  try {
+    const res = await fetch(CSV_URL, { cache: 'no-store' });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const text = await res.text();
+    const rows = parseCSV(text);
+    const data = rows.slice(1).map(mapRow).filter(Boolean); // skip header row
+    if (data.length === 0) throw new Error('ไม่มีข้อมูล');
+
+    rawData  = data;
+    filtered = [...rawData];
+    page     = 1;
+
+    renderAll();
+    const now = new Date();
+    const timeStr = now.toLocaleTimeString('th-TH', { hour:'2-digit', minute:'2-digit', second:'2-digit' });
+    document.getElementById('lastUpdated').textContent = `🔄 อัปเดต ${timeStr}`;
+    setSyncState('ok', `Live · ${rawData.length} รายการ`);
+  } catch (err) {
+    console.error('Fetch error:', err);
+    setSyncState('error', 'โหลดไม่สำเร็จ — ลองใหม่ใน ' + REFRESH_SEC + 's');
+    // ถ้า rawData ว่างให้แสดง placeholder
+    if (rawData.length === 0) showLoadError(err.message);
+  }
+}
+
+function setSyncState(state, label) {
+  const pill = document.getElementById('syncPill');
+  pill.className = 'sync-pill' + (state !== 'ok' ? ' ' + state : '');
+  document.getElementById('syncLabel').textContent = label;
+}
+
+function showLoadError(msg) {
+  document.getElementById('tableBody').innerHTML =
+    `<tr><td colspan="13" style="text-align:center;padding:40px;color:#dc2626">
+       ⚠️ โหลดข้อมูลไม่สำเร็จ: ${msg}<br>
+       <small style="color:#94a3b8">ตรวจสอบว่า Google Sheet เปิดเป็น Public</small>
+     </td></tr>`;
+}
+
+// ============================================================
+// RENDER ALL — KPI, CHARTS, TABLE
+// ============================================================
+function renderAll() {
+  const n = rawData.length;
+  if (n === 0) return;
+
+  const totalCam   = rawData.reduce((s,r)=>s+r.total,0);
+  const workingCam = rawData.reduce((s,r)=>s+r.working,0);
+  const brokenCam  = rawData.reduce((s,r)=>s+r.broken,0);
+  const workPct    = totalCam ? Math.round(workingCam/totalCam*100) : 0;
+  const brokPct    = totalCam ? Math.round(brokenCam/totalCam*100)  : 0;
+
+  // KPI
+  document.getElementById('kpiSchools').textContent    = n;
+  document.getElementById('kpiTotal').textContent      = totalCam;
+  document.getElementById('avgCam').textContent        = (totalCam/n).toFixed(1);
+  document.getElementById('kpiWorking').textContent    = workingCam;
+  document.getElementById('kpiWorkingPct').textContent = workPct+'%';
+  document.getElementById('kpiBroken').textContent     = brokenCam;
+  document.getElementById('kpiBrokenPct').textContent  = brokPct+'%';
+  document.getElementById('progressWorking').style.width = workPct+'%';
+  document.getElementById('progressBroken').style.width  = brokPct+'%';
+
+  // Status trio
+  const mY = rawData.filter(r=>r.mobile==='ใช่').length;
+  const nY = rawData.filter(r=>r.internet==='ใช่').length;
+  const aY = rawData.filter(r=>r.admin==='ใช่').length;
+  document.getElementById('statusMobile').textContent = Math.round(mY/n*100)+'%';
+  document.getElementById('statusNet').textContent    = Math.round(nY/n*100)+'%';
+  document.getElementById('statusAdmin').textContent  = Math.round(aY/n*100)+'%';
+
+  // District filter dropdown (re-populate)
+  populateDistrictFilter();
+
+  // Charts
+  renderCharts();
+  renderBars();
+  renderTable();
+}
+
+// ============================================================
+// CHARTS
+// ============================================================
+Chart.defaults.color        = '#64748b';
+Chart.defaults.font.family  = "'Sarabun', sans-serif";
+Chart.defaults.font.size    = 12.5;
+
+function destroyChart(id) {
+  if (charts[id]) { charts[id].destroy(); delete charts[id]; }
+}
+
+function renderCharts() {
+  const distWorking = districts.map(d=>rawData.filter(r=>r.district===d).reduce((s,r)=>s+r.working,0));
+  const distBroken  = districts.map(d=>rawData.filter(r=>r.district===d).reduce((s,r)=>s+r.broken,0));
+
+  // District bar
+  destroyChart('district');
+  charts.district = new Chart(document.getElementById('chartDistrict'),{
+    type:'bar',
+    data:{
+      labels: districts,
+      datasets:[
+        {label:'ใช้งานได้', data:distWorking, backgroundColor:'rgba(5,150,105,.75)', borderRadius:{topLeft:5,topRight:5}, borderSkipped:false},
+        {label:'ชำรุด',     data:distBroken,  backgroundColor:'rgba(220,38,38,.65)',  borderRadius:{topLeft:5,topRight:5}, borderSkipped:false},
+      ]
+    },
+    options:{
+      responsive:true,
+      plugins:{
+        legend:{position:'bottom',labels:{boxWidth:11,padding:18,font:{size:12.5}}},
+        tooltip:{mode:'index',intersect:false}
+      },
+      scales:{
+        x:{grid:{display:false},ticks:{color:'#64748b'}},
+        y:{grid:{color:'rgba(0,0,0,.05)'},ticks:{color:'#64748b'}}
+      }
+    }
+  });
+
+  // Size donut
+  const sizes={'เล็ก':0,'กลาง':0,'ใหญ่':0};
+  rawData.forEach(r=>{if(sizes[r.size]!==undefined)sizes[r.size]++;});
+  destroyChart('size');
+  charts.size = new Chart(document.getElementById('chartSize'),{
+    type:'doughnut',
+    data:{
+      labels:['โรงเรียนเล็ก','โรงเรียนกลาง','โรงเรียนใหญ่'],
+      datasets:[{
+        data:Object.values(sizes),
+        backgroundColor:['#bfdbfe','#6ee7b7','#fde68a'],
+        borderColor:['#1a56db','#059669','#d97706'],
+        borderWidth:2, hoverOffset:8
+      }]
+    },
+    options:{
+      responsive:true,
+      plugins:{
+        legend:{position:'bottom',labels:{boxWidth:12,padding:16,font:{size:12.5}}},
+        tooltip:{callbacks:{label:c=>`${c.label}: ${c.raw} รร. (${Math.round(c.raw/rawData.length*100)}%)`}}
+      },
+      cutout:'65%'
+    }
+  });
+
+  // Recorder horizontal bar
+  const recorders={};
+  rawData.forEach(r=>{recorders[r.recorder]=(recorders[r.recorder]||0)+1;});
+  const recLabels=Object.keys(recorders).sort((a,b)=>recorders[b]-recorders[a]);
+  const recColors=['#1a56db','#059669','#d97706','#7c3aed','#0891b2'];
+  destroyChart('recorder');
+  charts.recorder = new Chart(document.getElementById('chartRecorder'),{
+    type:'bar',
+    data:{
+      labels:recLabels,
+      datasets:[{
+        label:'จำนวนโรงเรียน',
+        data:recLabels.map(k=>recorders[k]),
+        backgroundColor:recLabels.map((_,i)=>recColors[i%recColors.length]+'bb'),
+        borderRadius:6,
+      }]
+    },
+    options:{
+      indexAxis:'y', responsive:true,
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>`${c.raw} รร.`}}},
+      scales:{
+        x:{grid:{color:'rgba(0,0,0,.05)'},ticks:{color:'#64748b'}},
+        y:{grid:{display:false},ticks:{color:'#334155',font:{size:13}}}
+      }
+    }
+  });
+}
+
+// ============================================================
+// PROGRESS BARS (duration / district count / problems / needs)
+// ============================================================
+function renderBars() {
+  const n = rawData.length;
+
+  // Duration
+  const durations={'น้อยกว่า 7 วัน':0,'7–15 วัน':0,'16–30 วัน':0,'มากกว่า 30 วัน':0};
+  rawData.forEach(r=>{if(durations[r.duration]!==undefined)durations[r.duration]++;});
+  const maxD = Math.max(...Object.values(durations),1);
+  const durBorder=['#1a56db','#059669','#d97706','#dc2626'];
+  document.getElementById('durationList').innerHTML =
+    Object.entries(durations).map(([k,v],i)=>`
+      <div class="bar-item">
+        <div class="bar-row-label">
+          <span class="name">${k}</span>
+          <span class="count">${v} รร. (${Math.round(v/n*100)}%)</span>
+        </div>
+        <div class="bar-track">
+          <div class="bar-fill" style="width:${Math.round(v/maxD*100)}%;background:${durBorder[i]}80;border:1px solid ${durBorder[i]}"></div>
+        </div>
+      </div>`).join('');
+
+  // District count
+  const distCounts = districts.map(d=>rawData.filter(r=>r.district===d).length);
+  const maxDC = Math.max(...distCounts,1);
+  document.getElementById('distCountList').innerHTML =
+    districts.map((d,i)=>`
+      <div class="bar-item">
+        <div class="bar-row-label">
+          <span class="name">${d}</span><span class="count">${distCounts[i]} รร.</span>
+        </div>
+        <div class="bar-track">
+          <div class="bar-fill" style="width:${Math.round(distCounts[i]/maxDC*100)}%;background:${dColors[i]}99"></div>
+        </div>
+      </div>`).join('');
+
+  // Problems
+  const problems={};
+  rawData.forEach(r=>{
+    (r.problem||'').split(',').forEach(p=>{
+      const t=p.trim(); if(t&&t!=='อื่น ๆ') problems[t]=(problems[t]||0)+1;
+    });
+  });
+  const probSorted=Object.entries(problems).sort((a,b)=>b[1]-a[1]);
+  const maxP=probSorted[0]?.[1]||1;
+  document.getElementById('problemList').innerHTML =
+    probSorted.map(([k,v])=>`
+      <div class="bar-item">
+        <div class="bar-row-label">
+          <span class="name">${k}</span><span class="count">${v} รร. (${Math.round(v/n*100)}%)</span>
+        </div>
+        <div class="bar-track">
+          <div class="bar-fill" style="width:${Math.round(v/maxP*100)}%;background:#dc262680"></div>
+        </div>
+      </div>`).join('');
+
+  // Needs
+  const needs={};
+  rawData.forEach(r=>{
+    (r.need||'').split(',').forEach(p=>{
+      const t=p.trim(); if(t) needs[t]=(needs[t]||0)+1;
+    });
+  });
+  const needsSorted=Object.entries(needs).sort((a,b)=>b[1]-a[1]);
+  const maxN=needsSorted[0]?.[1]||1;
+  document.getElementById('needsList').innerHTML =
+    needsSorted.map(([k,v])=>`
+      <div class="bar-item">
+        <div class="bar-row-label">
+          <span class="name">${k}</span><span class="count">${v} รร. (${Math.round(v/n*100)}%)</span>
+        </div>
+        <div class="bar-track">
+          <div class="bar-fill" style="width:${Math.round(v/maxN*100)}%;background:#7c3aed80"></div>
+        </div>
+      </div>`).join('');
+}
+
+// ============================================================
+// TABLE
+// ============================================================
+function chip(val){
+  if(val==='ใช่')    return `<span class="chip yes">✓ ใช่</span>`;
+  if(val==='ไม่ใช่') return `<span class="chip no">✗ ไม่</span>`;
+  return `<span class="chip na">–</span>`;
+}
+function probChips(str){
+  if(!str)return '<span style="color:#cbd5e1">–</span>';
+  return str.split(',').map(p=>`<span class="chip prob">${p.trim()}</span>`).join(' ');
+}
+function needChips(str){
+  if(!str)return '<span style="color:#cbd5e1">–</span>';
+  return str.split(',').map(p=>`<span class="chip need">${p.trim()}</span>`).join(' ');
+}
+
+function renderTable(){
+  const start = (page-1)*ROWS;
+  const slice = filtered.slice(start, start+ROWS);
+  const tbody = document.getElementById('tableBody');
+  tbody.innerHTML = '';
+  if(!slice.length){
+    tbody.innerHTML=`<tr><td colspan="13" style="text-align:center;color:#94a3b8;padding:32px">ไม่พบข้อมูล</td></tr>`;
+  } else {
+    slice.forEach((r,i)=>{
+      tbody.innerHTML+=`
+        <tr>
+          <td style="color:#94a3b8;font-size:12px">${start+i+1}</td>
+          <td class="school-name">${r.school}</td>
+          <td style="color:#475569">${r.district}</td>
+          <td><span class="chip size">${r.size}</span></td>
+          <td class="num total">${r.total}</td>
+          <td class="num good">${r.working}</td>
+          <td class="num ${r.broken>0?'bad':'good'}">${r.broken}</td>
+          <td style="color:#475569;font-size:12.5px">${r.recorder}</td>
+          ${[r.mobile,r.internet,r.admin].map(v=>chip(v)).map(c=>`<td>${c}</td>`).join('')}
+          <td>${probChips(r.problem)}</td>
+          <td>${needChips(r.need)}</td>
+        </tr>`;
+    });
+  }
+  const total=filtered.length, totalPages=Math.ceil(total/ROWS);
+  document.getElementById('pageInfo').textContent =
+    `แสดง ${Math.min(start+1,total)}–${Math.min(start+ROWS,total)} จาก ${total} รายการ`;
+  const pag=document.getElementById('pagination');
+  pag.innerHTML='';
+  for(let p2=1;p2<=totalPages;p2++){
+    pag.innerHTML+=`<button class="page-btn${p2===page?' active':''}" onclick="goPage(${p2})">${p2}</button>`;
+  }
+}
+
+function goPage(p2){
+  page=p2; renderTable();
+  document.querySelector('.table-wrap').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+
+// ============================================================
+// FILTER
+// ============================================================
+function populateDistrictFilter(){
+  const sel=document.getElementById('filterDistrict');
+  const cur=sel.value;
+  sel.innerHTML='<option value="">🗺 ทุกอำเภอ</option>';
+  districts.filter(d=>rawData.some(r=>r.district===d))
+    .forEach(d=>{sel.innerHTML+=`<option value="${d}">${d}</option>`;});
+  sel.value=cur;
+}
+
+function doFilter(){
+  const q    = document.getElementById('searchBox').value.toLowerCase();
+  const dist = document.getElementById('filterDistrict').value;
+  const size = document.getElementById('filterSize').value;
+  const prob = document.getElementById('filterProblem').value;
+  filtered = rawData.filter(r=>{
+    if(q    && !r.school.toLowerCase().includes(q)) return false;
+    if(dist && r.district!==dist)                    return false;
+    if(size && r.size!==size)                        return false;
+    if(prob && !r.problem.includes(prob))            return false;
+    return true;
+  });
+  page=1; renderTable();
+}
+
+['searchBox','filterDistrict','filterSize','filterProblem'].forEach(id=>{
+  document.getElementById(id).addEventListener('input', doFilter);
+  document.getElementById(id).addEventListener('change',doFilter);
+});
+
+// ============================================================
+// AUTO-REFRESH COUNTDOWN
+// ============================================================
+function startCountdown(){
+  clearInterval(countdownID);
+  countdown = REFRESH_SEC;
+  const fill = document.getElementById('countdownFill');
+  countdownID = setInterval(()=>{
+    countdown--;
+    if(fill) fill.style.width = (countdown/REFRESH_SEC*100)+'%';
+    if(countdown <= 0){
+      clearInterval(countdownID);
+      fetchData().then(()=>startCountdown());
+    }
+  }, 1000);
+}
+
+// ============================================================
+// INIT
+// ============================================================
+fetchData().then(()=>startCountdown());
+</script>
+</body>
+</html>
