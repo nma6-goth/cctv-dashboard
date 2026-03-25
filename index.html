@@ -69,18 +69,18 @@ body {
   width: 56px; height: 56px;
   border-radius: 14px;
   overflow: hidden;
-  background: #fff;
+  background: #ffffff;
   display: flex; align-items: center; justify-content: center;
   flex-shrink: 0;
   border: 1.5px solid var(--blue-mid);
-  box-shadow: 0 2px 8px rgba(26,86,219,.1);
-  padding: 2px;
+  box-shadow: 0 2px 8px rgba(26,86,219,.12);
+  padding: 3px;
 }
 .logo-wrap img {
   width: 100%; height: 100%;
   object-fit: contain;
   display: block;
-  background: transparent;
+  border-radius: 10px;
 }
 .header-text { flex:1; min-width:0; }
 .header-text h1 {
@@ -98,19 +98,42 @@ body {
   margin-top: 1px;
 }
 .header-right { display:flex; align-items:center; gap:10px; flex-shrink:0; }
-.status-pill {
-  display: flex; align-items:center; gap:6px;
-  background: var(--green-light);
-  border: 1px solid #6ee7b7;
-  color: var(--green);
+.sync-pill {
+  display: flex; align-items:center; gap:7px;
   padding: 6px 14px; border-radius: 20px;
   font-size: 12.5px; font-weight: 600;
+  border: 1px solid #6ee7b7;
+  background: var(--green-light); color: var(--green);
+  transition: background .3s, color .3s, border-color .3s;
 }
-.status-pill .dot {
-  width: 7px; height: 7px;
+.sync-pill.loading {
+  background: var(--amber-light); color: var(--amber);
+  border-color: #fde68a;
+}
+.sync-pill.error {
+  background: var(--red-light); color: var(--red);
+  border-color: #fecaca;
+}
+.sync-dot {
+  width: 8px; height: 8px; border-radius: 50%; flex-shrink:0;
   background: var(--green);
-  border-radius: 50%;
-  animation: pulse 2s infinite;
+  transition: background .3s;
+}
+.sync-pill.loading .sync-dot { background: var(--amber); animation: spin-dot 1s linear infinite; }
+.sync-pill.error .sync-dot { background: var(--red); animation: none; }
+.sync-pill:not(.loading):not(.error) .sync-dot { animation: pulse 2s infinite; }
+@keyframes spin-dot {
+  0%   { opacity:1; }
+  50%  { opacity:.2; }
+  100% { opacity:1; }
+}
+.countdown-bar {
+  height: 2px; background: var(--border);
+  border-radius: 1px; overflow: hidden; margin-top: 6px;
+}
+.countdown-fill {
+  height: 100%; background: var(--blue);
+  border-radius: 1px; transition: width 1s linear;
 }
 @keyframes pulse {
   0%,100%{opacity:1} 50%{opacity:.4}
@@ -447,21 +470,22 @@ tbody tr:hover td { background: #f8fafc; }
 <header class="header">
   <div class="header-inner">
     <div class="logo-wrap" id="logoWrap">
-      <img id="logoImg"
-           src="https://www.nma6.go.th/th/wp-content/uploads/2026/03/512x512-2.png"
-           alt="สพป.นครราชสีมา เขต 6"
-           onerror="document.getElementById('logoWrap').innerHTML='<span style=\'font-size:26px\'>📷</span>'">
+      <img id="logoImg" alt="สพป.นครราชสีมา เขต 6" title="สำนักงานเขตพื้นที่การศึกษาประถมศึกษานครราชสีมา เขต 6">
     </div>
     <div class="header-text">
       <h1>รายงานสำรวจกล้องวงจรปิด (CCTV) โรงเรียน</h1>
       <p>สำนักงานเขตพื้นที่การศึกษาประถมศึกษานครราชสีมา เขต 6</p>
     </div>
     <div class="header-right">
-      <div class="status-pill"><span class="dot"></span> Live Data</div>
-      <div class="date-pill">📅 25 มีนาคม 2569</div>
+      <div class="sync-pill loading" id="syncPill">
+        <span class="sync-dot" id="syncDot"></span>
+        <span id="syncLabel">กำลังโหลด...</span>
+      </div>
+      <div class="date-pill" id="lastUpdated" style="font-size:11.5px">🔄 —</div>
     </div>
   </div>
 </header>
+<div class="countdown-bar"><div class="countdown-fill" id="countdownFill" style="width:100%"></div></div>
 
 <div class="container">
 
@@ -633,302 +657,352 @@ tbody tr:hover td { background: #f8fafc; }
 </div>
 
 <footer class="footer">
-  <div>แบบสำรวจข้อมูลกล้องวงจรปิด (CCTV) · <a href="https://www.nma6.go.th" target="_blank">สพป.นครราชสีมา เขต 6</a> · ข้อมูล ณ วันที่ 25 มีนาคม 2569</div>
+  <div>แบบสำรวจข้อมูลกล้องวงจรปิด (CCTV) · <a href="https://www.nma6.go.th" target="_blank">สพป.นครราชสีมา เขต 6</a> · อัปเดตแบบ Real-time จาก Google Sheets</div>
   <div style="margin-top:6px;font-size:12px;color:#94a3b8">พัฒนาโดย คมกฤช มุมไธสง &nbsp;·&nbsp; กลุ่มส่งเสริมการจัดการศึกษา</div>
 </footer>
 
 <script>
 // ============================================================
-// DATA
+// CONFIG
 // ============================================================
-const rawData = [
-  {school:"บ้านหมัน",district:"คง",size:"เล็ก",total:8,working:8,broken:0,recorder:"NVR",duration:"7–15 วัน",mobile:"ใช่",internet:"ใช่",admin:"ใช่",problem:"กล้องไม่พอ, ไม่มีงบ",need:"ขอเพิ่มกล้อง"},
-  {school:"วัดบ้านกระเบื้อง",district:"บัวใหญ่",size:"เล็ก",total:7,working:5,broken:2,recorder:"NVR",duration:"16–30 วัน",mobile:"ใช่",internet:"ใช่",admin:"ใช่",problem:"",need:""},
-  {school:"บ้านป่าตองท่าเนินสามัคคี",district:"บัวใหญ่",size:"เล็ก",total:8,working:8,broken:0,recorder:"Cloud",duration:"16–30 วัน",mobile:"ใช่",internet:"ใช่",admin:"ใช่",problem:"กล้องไม่พอ, ไม่มีงบ",need:"ขอเพิ่มกล้อง"},
-  {school:"บ้านหนองบัวกระจาย",district:"คง",size:"กลาง",total:17,working:17,broken:0,recorder:"DVR",duration:"16–30 วัน",mobile:"ใช่",internet:"ใช่",admin:"ใช่",problem:"อื่น ๆ",need:""},
-  {school:"บ้านขามเวียน",district:"บ้านเหลื่อม",size:"เล็ก",total:4,working:3,broken:1,recorder:"Cloud",duration:"น้อยกว่า 7 วัน",mobile:"ใช่",internet:"ใช่",admin:"ไม่ใช่",problem:"ชำรุด",need:"ขอเพิ่มกล้อง, ขอซ่อม"},
-  {school:"บ้านดอนไผ่",district:"แก้งสนามนาง",size:"กลาง",total:8,working:6,broken:2,recorder:"NVR",duration:"16–30 วัน",mobile:"ใช่",internet:"ใช่",admin:"ใช่",problem:"กล้องไม่พอ, ชำรุด, ไม่มีงบ",need:"ขอซ่อม"},
-  {school:"บ้านนาครุราษฎร์สามัคคี",district:"บ้านเหลื่อม",size:"เล็ก",total:8,working:8,broken:0,recorder:"DVR",duration:"มากกว่า 30 วัน",mobile:"ใช่",internet:"ใช่",admin:"ใช่",problem:"กล้องไม่พอ, ชำรุด, ภาพไม่ชัด, ไม่มีงบ",need:"ขอเพิ่มกล้อง, ขอซ่อม, ขออบรม, ขอปรับปรุงระบบ"},
-  {school:"บ้านดอนกลาง",district:"คง",size:"กลาง",total:8,working:8,broken:0,recorder:"อื่น ๆ",duration:"มากกว่า 30 วัน",mobile:"ใช่",internet:"ใช่",admin:"ใช่",problem:"อื่น ๆ",need:""},
-  {school:"บ้านโคกน้อย",district:"บัวใหญ่",size:"เล็ก",total:8,working:7,broken:1,recorder:"DVR",duration:"16–30 วัน",mobile:"ใช่",internet:"ใช่",admin:"ใช่",problem:"กล้องไม่พอ, ชำรุด, ภาพไม่ชัด, ไม่มีงบ",need:""},
-  {school:"บ้านหัวหนอง",district:"แก้งสนามนาง",size:"เล็ก",total:4,working:4,broken:0,recorder:"DVR",duration:"16–30 วัน",mobile:"ไม่ใช่",internet:"ใช่",admin:"ใช่",problem:"กล้องไม่พอ",need:"ขอเพิ่มกล้อง"},
-  {school:"วัดบ้านงิ้ว",district:"บัวใหญ่",size:"เล็ก",total:8,working:8,broken:0,recorder:"NVR",duration:"7–15 วัน",mobile:"ใช่",internet:"",admin:"ไม่ใช่",problem:"ภาพไม่ชัด",need:"ขอเพิ่มกล้อง"},
-  {school:"บ้านเสมา",district:"บัวใหญ่",size:"เล็ก",total:7,working:7,broken:0,recorder:"อื่น ๆ",duration:"7–15 วัน",mobile:"ใช่",internet:"ใช่",admin:"ใช่",problem:"ชำรุด",need:"ขอเพิ่มกล้อง"},
-  {school:"บ้านโต้นสามัคคี",district:"บ้านเหลื่อม",size:"เล็ก",total:6,working:6,broken:0,recorder:"NVR",duration:"7–15 วัน",mobile:"ใช่",internet:"ใช่",admin:"ใช่",problem:"กล้องไม่พอ, ไม่มีงบ",need:"ขอเพิ่มกล้อง"},
-  {school:"บ้านนาดอนบก",district:"บัวใหญ่",size:"เล็ก",total:4,working:3,broken:1,recorder:"Cloud",duration:"น้อยกว่า 7 วัน",mobile:"ใช่",internet:"ใช่",admin:"ใช่",problem:"ชำรุด",need:"ขอเพิ่มกล้อง"},
-  {school:"บ้านห้วยยาง",district:"บัวใหญ่",size:"เล็ก",total:5,working:5,broken:0,recorder:"DVR",duration:"16–30 วัน",mobile:"ใช่",internet:"ใช่",admin:"ไม่ใช่",problem:"กล้องไม่พอ, ไม่มีงบ",need:"ขอเพิ่มกล้อง"},
-  {school:"บ้านสีสุก",district:"แก้งสนามนาง",size:"เล็ก",total:0,working:0,broken:0,recorder:"DVR",duration:"น้อยกว่า 7 วัน",mobile:"ไม่ใช่",internet:"ไม่ใช่",admin:"ไม่ใช่",problem:"อื่น ๆ",need:"ขอเพิ่มกล้อง"},
-  {school:"บ้านตาจั่น",district:"คง",size:"กลาง",total:7,working:7,broken:0,recorder:"อื่น ๆ",duration:"7–15 วัน",mobile:"ใช่",internet:"ใช่",admin:"ใช่",problem:"กล้องไม่พอ",need:"ขอเพิ่มกล้อง"},
-  {school:"บ้านโนนสัง",district:"สีดา",size:"กลาง",total:4,working:4,broken:0,recorder:"อื่น ๆ",duration:"7–15 วัน",mobile:"ใช่",internet:"ใช่",admin:"ใช่",problem:"อื่น ๆ",need:"ขอเพิ่มกล้อง"},
-  {school:"ขามเตี้ยพิทยาคม",district:"บัวใหญ่",size:"กลาง",total:4,working:4,broken:0,recorder:"อื่น ๆ",duration:"7–15 วัน",mobile:"ใช่",internet:"ใช่",admin:"ใช่",problem:"อื่น ๆ",need:""},
-  {school:"วัดบ้านดอนชุมช้าง",district:"บัวใหญ่",size:"เล็ก",total:2,working:2,broken:0,recorder:"Cloud",duration:"น้อยกว่า 7 วัน",mobile:"ใช่",internet:"ใช่",admin:"ใช่",problem:"กล้องไม่พอ",need:"ขอเพิ่มกล้อง"},
-  {school:"บ้านโคกสี",district:"บัวใหญ่",size:"กลาง",total:0,working:0,broken:0,recorder:"อื่น ๆ",duration:"มากกว่า 30 วัน",mobile:"",internet:"",admin:"ไม่ใช่",problem:"ไม่มีงบ",need:""},
-  {school:"ไทยรัฐวิทยา 18",district:"บัวใหญ่",size:"เล็ก",total:5,working:5,broken:0,recorder:"DVR",duration:"16–30 วัน",mobile:"ใช่",internet:"ใช่",admin:"ใช่",problem:"กล้องไม่พอ",need:""},
-  {school:"บ้านโคกกระเบื้องสามัคคี",district:"บ้านเหลื่อม",size:"เล็ก",total:8,working:8,broken:0,recorder:"DVR",duration:"7–15 วัน",mobile:"ใช่",internet:"ใช่",admin:"ใช่",problem:"",need:""},
-  {school:"บ้านหนองแสง",district:"บัวลาย",size:"เล็ก",total:2,working:2,broken:0,recorder:"อื่น ๆ",duration:"น้อยกว่า 7 วัน",mobile:"ใช่",internet:"ใช่",admin:"ใช่",problem:"กล้องไม่พอ, ไม่มีงบ",need:""},
-  {school:"บ้านหนองนาโคกไผ่ล้อมสามัคคี",district:"บัวใหญ่",size:"เล็ก",total:12,working:7,broken:7,recorder:"NVR",duration:"มากกว่า 30 วัน",mobile:"ใช่",internet:"ใช่",admin:"ไม่ใช่",problem:"ชำรุด",need:"ขอซ่อม"},
-  {school:"บ้านโนนเพ็ด",district:"บ้านเหลื่อม",size:"เล็ก",total:4,working:4,broken:0,recorder:"DVR",duration:"มากกว่า 30 วัน",mobile:"ใช่",internet:"ใช่",admin:"ใช่",problem:"กล้องไม่พอ",need:"ขอปรับปรุงระบบ"},
-  {school:"บ้านหนองบัว",district:"คง",size:"เล็ก",total:8,working:8,broken:0,recorder:"DVR",duration:"7–15 วัน",mobile:"ใช่",internet:"ใช่",admin:"ใช่",problem:"ภาพไม่ชัด",need:""},
-  {school:"บ้านดอนเปล้า",district:"บ้านเหลื่อม",size:"เล็ก",total:8,working:6,broken:2,recorder:"NVR",duration:"น้อยกว่า 7 วัน",mobile:"ใช่",internet:"ใช่",admin:"ใช่",problem:"กล้องไม่พอ, ชำรุด, ภาพไม่ชัด, ไม่มีงบ",need:"ขอซ่อม"},
-  {school:"ชุมชนบ้านเหลื่อม",district:"บ้านเหลื่อม",size:"กลาง",total:8,working:8,broken:2,recorder:"DVR",duration:"7–15 วัน",mobile:"ใช่",internet:"ใช่",admin:"ใช่",problem:"กล้องไม่พอ, ชำรุด",need:"ขอซ่อม"},
-  {school:"บ้านโสกงูเหลื่อม",district:"บัวใหญ่",size:"เล็ก",total:0,working:0,broken:0,recorder:"อื่น ๆ",duration:"น้อยกว่า 7 วัน",mobile:"",internet:"",admin:"ไม่ใช่",problem:"ไม่มีงบ",need:""},
-  {school:"บ้านหนองคอม",district:"บัวลาย",size:"กลาง",total:9,working:6,broken:3,recorder:"NVR",duration:"7–15 วัน",mobile:"ใช่",internet:"ใช่",admin:"ใช่",problem:"กล้องไม่พอ, ไม่มีงบ",need:"ขอเพิ่มกล้อง"},
-  {school:"บ้านห้วยม่วง",district:"บัวลาย",size:"เล็ก",total:2,working:0,broken:2,recorder:"DVR",duration:"7–15 วัน",mobile:"ใช่",internet:"ใช่",admin:"ใช่",problem:"กล้องไม่พอ, ชำรุด, ไม่มีงบ",need:"ขอเพิ่มกล้อง, ขอซ่อม"},
-  {school:"บ้านตะหนอด",district:"คง",size:"เล็ก",total:4,working:4,broken:0,recorder:"DVR",duration:"16–30 วัน",mobile:"ใช่",internet:"ใช่",admin:"ใช่",problem:"กล้องไม่พอ, ไม่มีงบ",need:"ขอเพิ่มกล้อง"},
-  {school:"บ้านโนนกระพี้วิทยา",district:"บัวใหญ่",size:"เล็ก",total:5,working:5,broken:0,recorder:"Cloud",duration:"7–15 วัน",mobile:"ใช่",internet:"ใช่",admin:"ใช่",problem:"กล้องไม่พอ",need:"ขอเพิ่มกล้อง"},
-  {school:"วัดบ้านหนองตะไก้",district:"บัวใหญ่",size:"เล็ก",total:12,working:12,broken:0,recorder:"NVR",duration:"มากกว่า 30 วัน",mobile:"ใช่",internet:"ใช่",admin:"ใช่",problem:"ภาพไม่ชัด",need:"ขอเพิ่มกล้อง"},
-  {school:"บ้านโคกตะพาบ",district:"คง",size:"เล็ก",total:4,working:4,broken:0,recorder:"NVR",duration:"7–15 วัน",mobile:"ใช่",internet:"ใช่",admin:"ใช่",problem:"กล้องไม่พอ, ไม่มีงบ",need:"ขอเพิ่มกล้อง"},
-  {school:"บ้านไทรโยง",district:"คง",size:"เล็ก",total:8,working:8,broken:0,recorder:"DVR",duration:"7–15 วัน",mobile:"ใช่",internet:"ใช่",admin:"ไม่ใช่",problem:"อื่น ๆ",need:""},
-  {school:"บ้านดอนถั่วแบปพัฒนา",district:"คง",size:"เล็ก",total:8,working:0,broken:8,recorder:"NVR",duration:"น้อยกว่า 7 วัน",mobile:"ใช่",internet:"ใช่",admin:"ใช่",problem:"ชำรุด, ไม่มีงบ",need:"ขอเพิ่มกล้อง, ขอปรับปรุงระบบ"},
-  {school:"บ้านหนองม่วงช่างพิม",district:"บ้านเหลื่อม",size:"เล็ก",total:4,working:4,broken:0,recorder:"DVR",duration:"7–15 วัน",mobile:"ใช่",internet:"ใช่",admin:"ใช่",problem:"กล้องไม่พอ",need:"ขอเพิ่มกล้อง"},
-  {school:"บ้านบุเสมาทอง",district:"บัวใหญ่",size:"เล็ก",total:4,working:4,broken:0,recorder:"DVR",duration:"7–15 วัน",mobile:"ใช่",internet:"ใช่",admin:"ใช่",problem:"กล้องไม่พอ, ภาพไม่ชัด, ไม่มีงบ",need:"ขอเพิ่มกล้อง"},
-  {school:"บ้านดอนคนทา",district:"บัวใหญ่",size:"เล็ก",total:5,working:3,broken:2,recorder:"อื่น ๆ",duration:"7–15 วัน",mobile:"ใช่",internet:"ใช่",admin:"ใช่",problem:"ชำรุด, ภาพไม่ชัด",need:"ขอเพิ่มกล้อง, ขอซ่อม"},
-  {school:"บ้านคูขาด",district:"บัวใหญ่",size:"เล็ก",total:12,working:12,broken:0,recorder:"NVR",duration:"7–15 วัน",mobile:"ใช่",internet:"ใช่",admin:"ใช่",problem:"อื่น ๆ",need:""},
-  {school:"บ้านคอนเมือง",district:"คง",size:"กลาง",total:16,working:8,broken:8,recorder:"NVR",duration:"มากกว่า 30 วัน",mobile:"ใช่",internet:"ใช่",admin:"ใช่",problem:"ชำรุด",need:"ขอซ่อม"},
-  {school:"บ้านกระพี้",district:"บัวใหญ่",size:"เล็ก",total:5,working:5,broken:0,recorder:"NVR",duration:"น้อยกว่า 7 วัน",mobile:"ใช่",internet:"ใช่",admin:"ไม่ใช่",problem:"อื่น ๆ",need:""},
-  {school:"บ้านโนนดู่",district:"บัวลาย",size:"เล็ก",total:5,working:0,broken:5,recorder:"DVR",duration:"น้อยกว่า 7 วัน",mobile:"ไม่ใช่",internet:"ไม่ใช่",admin:"ใช่",problem:"กล้องไม่พอ, ชำรุด, ภาพไม่ชัด, ไม่มีงบ",need:"ขอเพิ่มกล้อง, ขอซ่อม"},
-  {school:"ชุมชนคงวิทยา",district:"คง",size:"ใหญ่",total:24,working:21,broken:3,recorder:"NVR",duration:"16–30 วัน",mobile:"ใช่",internet:"ใช่",admin:"ใช่",problem:"ชำรุด, ภาพไม่ชัด",need:"ขอซ่อม, ขอปรับปรุงระบบ"},
-  {school:"บ้านโคกเพ็ด",district:"บัวใหญ่",size:"เล็ก",total:8,working:4,broken:4,recorder:"DVR",duration:"16–30 วัน",mobile:"ใช่",internet:"ใช่",admin:"ใช่",problem:"ชำรุด",need:"ขอเพิ่มกล้อง, ขอซ่อม, ขอปรับปรุงระบบ"},
-  {school:"วันครู 2502",district:"คง",size:"กลาง",total:19,working:19,broken:0,recorder:"NVR",duration:"น้อยกว่า 7 วัน",mobile:"ใช่",internet:"ใช่",admin:"ใช่",problem:"กล้องไม่พอ, ไม่มีงบ",need:"ขอเพิ่มกล้อง"},
-  {school:"วัดบ้านโนนประดู่",district:"สีดา",size:"เล็ก",total:4,working:3,broken:1,recorder:"อื่น ๆ",duration:"7–15 วัน",mobile:"ใช่",internet:"ใช่",admin:"ใช่",problem:"กล้องไม่พอ, ชำรุด, ไม่มีงบ",need:"ขอเพิ่มกล้อง"},
-  {school:"วัดกู่สามัคคี",district:"คง",size:"เล็ก",total:8,working:8,broken:0,recorder:"DVR",duration:"16–30 วัน",mobile:"ใช่",internet:"ใช่",admin:"ใช่",problem:"",need:""},
-  {school:"บ้านหนองพลวง",district:"บัวใหญ่",size:"กลาง",total:11,working:10,broken:1,recorder:"NVR",duration:"มากกว่า 30 วัน",mobile:"ไม่ใช่",internet:"ใช่",admin:"ใช่",problem:"กล้องไม่พอ, ชำรุด, ภาพไม่ชัด",need:"ขอซ่อม"},
-  {school:"บ้านมะค่า",district:"คง",size:"เล็ก",total:4,working:3,broken:1,recorder:"DVR",duration:"น้อยกว่า 7 วัน",mobile:"ใช่",internet:"ใช่",admin:"ใช่",problem:"ชำรุด",need:"ขอซ่อม"},
-  {school:"วังโพน",district:"บัวลาย",size:"เล็ก",total:8,working:6,broken:2,recorder:"DVR",duration:"7–15 วัน",mobile:"ใช่",internet:"ใช่",admin:"ใช่",problem:"ชำรุด",need:"ขอปรับปรุงระบบ"},
-  {school:"บ้านหญ้าคาสามัคคี",district:"บัวใหญ่",size:"เล็ก",total:4,working:4,broken:0,recorder:"DVR",duration:"มากกว่า 30 วัน",mobile:"ใช่",internet:"ใช่",admin:"ใช่",problem:"กล้องไม่พอ",need:"ขอเพิ่มกล้อง"},
-  {school:"วัดบ้านมะค่า",district:"สีดา",size:"เล็ก",total:4,working:4,broken:0,recorder:"Cloud",duration:"น้อยกว่า 7 วัน",mobile:"ใช่",internet:"ใช่",admin:"ใช่",problem:"ชำรุด, ไม่มีงบ",need:"ขอปรับปรุงระบบ"},
-  {school:"บ้านหญ้าคาประชาเนรมิต",district:"บัวใหญ่",size:"เล็ก",total:2,working:2,broken:0,recorder:"DVR",duration:"น้อยกว่า 7 วัน",mobile:"ใช่",internet:"ใช่",admin:"ใช่",problem:"กล้องไม่พอ, ไม่มีงบ",need:"ขอเพิ่มกล้อง"},
-  {school:"บ้านหินแห่",district:"สีดา",size:"เล็ก",total:4,working:4,broken:0,recorder:"Cloud",duration:"7–15 วัน",mobile:"ใช่",internet:"ใช่",admin:"ใช่",problem:"กล้องไม่พอ, ไม่มีงบ",need:"ขอเพิ่มกล้อง"},
-  {school:"บ้านดอนใหญ่",district:"คง",size:"กลาง",total:27,working:25,broken:4,recorder:"NVR",duration:"7–15 วัน",mobile:"ใช่",internet:"ใช่",admin:"ใช่",problem:"กล้องไม่พอ, ชำรุด, ไม่มีงบ",need:"ขอเพิ่มกล้อง, ขอซ่อม, ขออบรม"},
-  {school:"วัดบ้านหนองกก",district:"คง",size:"เล็ก",total:4,working:3,broken:1,recorder:"NVR",duration:"น้อยกว่า 7 วัน",mobile:"ใช่",internet:"ใช่",admin:"ใช่",problem:"กล้องไม่พอ, ชำรุด, ภาพไม่ชัด, ไม่มีงบ",need:"ขอเพิ่มกล้อง"},
-  {school:"วัดบ้านโนนกอก",district:"สีดา",size:"กลาง",total:12,working:12,broken:0,recorder:"NVR",duration:"มากกว่า 30 วัน",mobile:"ใช่",internet:"ใช่",admin:"ใช่",problem:"อื่น ๆ",need:""},
-  {school:"วัดบ้านเมืองสูง",district:"สีดา",size:"เล็ก",total:4,working:3,broken:1,recorder:"DVR",duration:"7–15 วัน",mobile:"ใช่",internet:"ใช่",admin:"ไม่ใช่",problem:"กล้องไม่พอ, ชำรุด, ไม่มีงบ",need:"ขอปรับปรุงระบบ"},
-  {school:"บ้านเพ็ดน้อย",district:"บัวลาย",size:"เล็ก",total:3,working:3,broken:0,recorder:"NVR",duration:"น้อยกว่า 7 วัน",mobile:"ใช่",internet:"ใช่",admin:"ใช่",problem:"กล้องไม่พอ",need:"ขอเพิ่มกล้อง"},
-  {school:"บ้านหนองผือ",district:"บัวลาย",size:"เล็ก",total:0,working:0,broken:0,recorder:"อื่น ๆ",duration:"น้อยกว่า 7 วัน",mobile:"ไม่ใช่",internet:"ไม่ใช่",admin:"ไม่ใช่",problem:"อื่น ๆ",need:""},
-  {school:"บ้านคึมมะอุ",district:"บัวลาย",size:"เล็ก",total:4,working:4,broken:0,recorder:"DVR",duration:"น้อยกว่า 7 วัน",mobile:"ใช่",internet:"ใช่",admin:"ใช่",problem:"กล้องไม่พอ, ภาพไม่ชัด, ไม่มีงบ",need:"ขอเพิ่มกล้อง"},
-  {school:"บ้านกู่",district:"บัวใหญ่",size:"เล็ก",total:2,working:2,broken:0,recorder:"NVR",duration:"มากกว่า 30 วัน",mobile:"ใช่",internet:"ใช่",admin:"ใช่",problem:"อื่น ๆ",need:"ขอเพิ่มกล้อง"},
-  {school:"บ้านตะโกทุ่ง",district:"คง",size:"เล็ก",total:6,working:6,broken:0,recorder:"NVR",duration:"16–30 วัน",mobile:"ใช่",internet:"ใช่",admin:"ไม่ใช่",problem:"กล้องไม่พอ, ไม่มีงบ",need:"ขอเพิ่มกล้อง"},
-  {school:"บ้านห้วยโจด",district:"บัวใหญ่",size:"เล็ก",total:4,working:4,broken:2,recorder:"Cloud",duration:"น้อยกว่า 7 วัน",mobile:"ใช่",internet:"ใช่",admin:"ใช่",problem:"กล้องไม่พอ, ชำรุด, ภาพไม่ชัด, ไม่มีงบ",need:"ขอเพิ่มกล้อง, ขอปรับปรุงระบบ"},
-  {school:"บ้านตะโก",district:"คง",size:"กลาง",total:8,working:8,broken:0,recorder:"DVR",duration:"7–15 วัน",mobile:"ใช่",internet:"ใช่",admin:"ใช่",problem:"กล้องไม่พอ",need:"ขอเพิ่มกล้อง"},
-  {school:"บ้านหลุบกุง",district:"บัวลาย",size:"เล็ก",total:9,working:9,broken:0,recorder:"อื่น ๆ",duration:"16–30 วัน",mobile:"ใช่",internet:"ใช่",admin:"ใช่",problem:"อื่น ๆ",need:""},
-  {school:"บ้านโนนทองหลาง",district:"บ้านเหลื่อม",size:"เล็ก",total:6,working:6,broken:0,recorder:"NVR",duration:"มากกว่า 30 วัน",mobile:"ใช่",internet:"ใช่",admin:"ใช่",problem:"กล้องไม่พอ, ภาพไม่ชัด",need:""},
-];
+const SHEET_ID   = '1NU2XV3nTSlNE-5v9zbxWbfOiU8Byfx3Yt7SdbQlGTng';
+const SHEET_NAME = 'Sheet1';
+const REFRESH_SEC = 60;  // refresh ทุก 60 วินาที
+
+// Google Sheets public CSV endpoint (ไม่ต้อง API key)
+const CSV_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(SHEET_NAME)}`;
 
 // ============================================================
-// COMPUTE
+// STATE
 // ============================================================
-const n = rawData.length;
-const totalCam = rawData.reduce((s,r)=>s+r.total,0);
-const workingCam = rawData.reduce((s,r)=>s+r.working,0);
-const brokenCam = rawData.reduce((s,r)=>s+r.broken,0);
-const workPct = Math.round(workingCam/totalCam*100);
-const brokPct = Math.round(brokenCam/totalCam*100);
-
-document.getElementById('kpiSchools').textContent = n;
-document.getElementById('kpiTotal').textContent = totalCam;
-document.getElementById('avgCam').textContent = (totalCam/n).toFixed(1);
-document.getElementById('kpiWorking').textContent = workingCam;
-document.getElementById('kpiWorkingPct').textContent = workPct+'%';
-document.getElementById('kpiBroken').textContent = brokenCam;
-document.getElementById('kpiBrokenPct').textContent = brokPct+'%';
-document.getElementById('progressWorking').style.width = workPct+'%';
-document.getElementById('progressBroken').style.width = brokPct+'%';
-
-const mobileYes = rawData.filter(r=>r.mobile==='ใช่').length;
-const netYes = rawData.filter(r=>r.internet==='ใช่').length;
-const adminYes = rawData.filter(r=>r.admin==='ใช่').length;
-document.getElementById('statusMobile').textContent = Math.round(mobileYes/n*100)+'%';
-document.getElementById('statusNet').textContent = Math.round(netYes/n*100)+'%';
-document.getElementById('statusAdmin').textContent = Math.round(adminYes/n*100)+'%';
-
-// ============================================================
-// CHART SETUP
-// ============================================================
-Chart.defaults.color = '#64748b';
-Chart.defaults.font.family = "'Sarabun', sans-serif";
-Chart.defaults.font.size = 12.5;
+let rawData    = [];
+let filtered   = [];
+let page       = 1;
+const ROWS     = 15;
+let charts     = {};
+let countdown  = REFRESH_SEC;
+let timerID    = null;
+let countdownID= null;
 
 const districts = ['คง','บัวใหญ่','บ้านเหลื่อม','แก้งสนามนาง','สีดา','บัวลาย'];
-const dColors = ['#1a56db','#059669','#d97706','#7c3aed','#dc2626','#0891b2'];
-
-// District bar
-const distWorking = districts.map(d=>rawData.filter(r=>r.district===d).reduce((s,r)=>s+r.working,0));
-const distBroken  = districts.map(d=>rawData.filter(r=>r.district===d).reduce((s,r)=>s+r.broken,0));
-
-new Chart(document.getElementById('chartDistrict'),{
-  type:'bar',
-  data:{
-    labels:districts,
-    datasets:[
-      {label:'ใช้งานได้',data:distWorking,backgroundColor:'rgba(5,150,105,.75)',borderRadius:{topLeft:5,topRight:5},borderSkipped:false},
-      {label:'ชำรุด',data:distBroken,backgroundColor:'rgba(220,38,38,.65)',borderRadius:{topLeft:5,topRight:5},borderSkipped:false},
-    ]
-  },
-  options:{
-    responsive:true,
-    plugins:{
-      legend:{position:'bottom',labels:{boxWidth:11,padding:18,font:{size:12.5}}},
-      tooltip:{mode:'index',intersect:false}
-    },
-    scales:{
-      x:{grid:{display:false},ticks:{color:'#64748b'}},
-      y:{grid:{color:'rgba(0,0,0,.05)'},ticks:{color:'#64748b'}}
-    }
-  }
-});
-
-// Size donut
-const sizes={'เล็ก':0,'กลาง':0,'ใหญ่':0};
-rawData.forEach(r=>{if(sizes[r.size]!==undefined)sizes[r.size]++;});
-new Chart(document.getElementById('chartSize'),{
-  type:'doughnut',
-  data:{
-    labels:['โรงเรียนเล็ก','โรงเรียนกลาง','โรงเรียนใหญ่'],
-    datasets:[{
-      data:Object.values(sizes),
-      backgroundColor:['#bfdbfe','#6ee7b7','#fde68a'],
-      borderColor:['#1a56db','#059669','#d97706'],
-      borderWidth:2,
-      hoverOffset:8
-    }]
-  },
-  options:{
-    responsive:true,
-    plugins:{
-      legend:{position:'bottom',labels:{boxWidth:12,padding:16,font:{size:12.5}}},
-      tooltip:{callbacks:{label:c=>`${c.label}: ${c.raw} โรงเรียน (${Math.round(c.raw/n*100)}%)`}}
-    },
-    cutout:'65%'
-  }
-});
-
-// Recorder horizontal bar
-const recorders={};
-rawData.forEach(r=>{recorders[r.recorder]=(recorders[r.recorder]||0)+1;});
-const recLabels=Object.keys(recorders).sort((a,b)=>recorders[b]-recorders[a]);
-const recColors=['#1a56db','#059669','#d97706','#7c3aed','#0891b2'];
-new Chart(document.getElementById('chartRecorder'),{
-  type:'bar',
-  data:{
-    labels:recLabels,
-    datasets:[{
-      label:'จำนวนโรงเรียน',
-      data:recLabels.map(k=>recorders[k]),
-      backgroundColor:recLabels.map((_,i)=>recColors[i%recColors.length]+'bb'),
-      borderRadius:6,
-    }]
-  },
-  options:{
-    indexAxis:'y',
-    responsive:true,
-    plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>`${c.raw} โรงเรียน`}}},
-    scales:{
-      x:{grid:{color:'rgba(0,0,0,.05)'},ticks:{color:'#64748b'}},
-      y:{grid:{display:false},ticks:{color:'#334155',font:{size:13}}}
-    }
-  }
-});
-
-// Duration bars
-const durations={'น้อยกว่า 7 วัน':0,'7–15 วัน':0,'16–30 วัน':0,'มากกว่า 30 วัน':0};
-rawData.forEach(r=>{if(durations[r.duration]!==undefined)durations[r.duration]++;});
-const maxD=Math.max(...Object.values(durations));
-const durColors=['#bfdbfe','#a7f3d0','#fde68a','#fca5a5'];
-const durBorder=['#1a56db','#059669','#d97706','#dc2626'];
-const durList=document.getElementById('durationList');
-Object.entries(durations).forEach(([k,v],i)=>{
-  durList.innerHTML+=`
-    <div class="bar-item">
-      <div class="bar-row-label">
-        <span class="name">${k}</span>
-        <span class="count">${v} รร. (${Math.round(v/n*100)}%)</span>
-      </div>
-      <div class="bar-track">
-        <div class="bar-fill" style="width:${Math.round(v/maxD*100)}%;background:${durBorder[i]}80;border:1px solid ${durBorder[i]}"></div>
-      </div>
-    </div>`;
-});
-
-// District count bars
-const distCounts=districts.map(d=>rawData.filter(r=>r.district===d).length);
-const maxDC=Math.max(...distCounts);
-const dcList=document.getElementById('distCountList');
-districts.forEach((d,i)=>{
-  dcList.innerHTML+=`
-    <div class="bar-item">
-      <div class="bar-row-label">
-        <span class="name">${d}</span>
-        <span class="count">${distCounts[i]} รร.</span>
-      </div>
-      <div class="bar-track">
-        <div class="bar-fill" style="width:${Math.round(distCounts[i]/maxDC*100)}%;background:${dColors[i]}99"></div>
-      </div>
-    </div>`;
-});
-
-// Problems
-const problems={};
-rawData.forEach(r=>{
-  if(!r.problem)return;
-  r.problem.split(',').forEach(p=>{
-    const t=p.trim();
-    if(t&&t!=='อื่น ๆ')problems[t]=(problems[t]||0)+1;
-  });
-});
-const probSorted=Object.entries(problems).sort((a,b)=>b[1]-a[1]);
-const maxP=probSorted[0]?.[1]||1;
-const probList=document.getElementById('problemList');
-probSorted.forEach(([k,v])=>{
-  probList.innerHTML+=`
-    <div class="bar-item">
-      <div class="bar-row-label">
-        <span class="name">${k}</span>
-        <span class="count">${v} รร. (${Math.round(v/n*100)}%)</span>
-      </div>
-      <div class="bar-track">
-        <div class="bar-fill" style="width:${Math.round(v/maxP*100)}%;background:#dc262680"></div>
-      </div>
-    </div>`;
-});
-
-// Needs
-const needs={};
-rawData.forEach(r=>{
-  if(!r.need)return;
-  r.need.split(',').forEach(p=>{
-    const t=p.trim();
-    if(t)needs[t]=(needs[t]||0)+1;
-  });
-});
-const needsSorted=Object.entries(needs).sort((a,b)=>b[1]-a[1]);
-const maxN=needsSorted[0]?.[1]||1;
-const needsList=document.getElementById('needsList');
-needsSorted.forEach(([k,v])=>{
-  needsList.innerHTML+=`
-    <div class="bar-item">
-      <div class="bar-row-label">
-        <span class="name">${k}</span>
-        <span class="count">${v} รร. (${Math.round(v/n*100)}%)</span>
-      </div>
-      <div class="bar-track">
-        <div class="bar-fill" style="width:${Math.round(v/maxN*100)}%;background:#7c3aed80"></div>
-      </div>
-    </div>`;
-});
+const dColors   = ['#1a56db','#059669','#d97706','#7c3aed','#dc2626','#0891b2'];
 
 // ============================================================
-// TABLE + FILTER + PAGINATION
+// CSV PARSER — รองรับ field ที่มี comma ใน quotes
 // ============================================================
-const ROWS = 15;
-let page = 1;
-let filtered = [...rawData];
+function parseCSV(text) {
+  const rows = [];
+  const lines = text.split(/\r?\n/);
+  for (const line of lines) {
+    if (!line.trim()) continue;
+    const cols = [];
+    let cur = '', inQ = false;
+    for (let i = 0; i < line.length; i++) {
+      const ch = line[i];
+      if (ch === '"') {
+        if (inQ && line[i+1] === '"') { cur += '"'; i++; }
+        else inQ = !inQ;
+      } else if (ch === ',' && !inQ) {
+        cols.push(cur.trim()); cur = '';
+      } else {
+        cur += ch;
+      }
+    }
+    cols.push(cur.trim());
+    rows.push(cols);
+  }
+  return rows;
+}
 
-// District filter
-const sel=document.getElementById('filterDistrict');
-districts.forEach(d=>{sel.innerHTML+=`<option value="${d}">${d}</option>`;});
+// ============================================================
+// MAP CSV ROW → OBJECT  (ตาม header row ของ sheet)
+// cols: 0=วันที่, 1=ชื่อโรงเรียน, 2=อำเภอ, 3=ขนาด, 4=ผู้ให้ข้อมูล
+//       5=ตำแหน่ง, 6=เบอร์, 7=ทั้งหมด, 8=ใช้งานได้, 9=ชำรุด
+//       10=ประเภทระบบ, 11=ระบบบันทึก, 12=ระยะเวลา, 13=ตำแหน่งติดตั้ง
+//       14=ดูมือถือ, 15=อินเทอร์เน็ต, 16=ผู้ดูแล, 17=ชื่อผู้ดูแล
+//       18=ปัญหา, 19=ความต้องการ, 20=ข้อเสนอแนะ, 21=URL รูปภาพ
+// ============================================================
+function mapRow(cols) {
+  if (cols.length < 12) return null;
+  const school = cols[1] || '';
+  if (!school || school === 'ชื่อโรงเรียน') return null; // skip header/empty
+  return {
+    school   : school,
+    district : cols[2] || '',
+    size     : cols[3] || '',
+    total    : parseInt(cols[7])  || 0,
+    working  : parseInt(cols[8])  || 0,
+    broken   : parseInt(cols[9])  || 0,
+    recorder : cols[11] || '—',
+    duration : cols[12] || '—',
+    mobile   : cols[14] || '',
+    internet : cols[15] || '',
+    admin    : cols[16] || '',
+    problem  : cols[18] || '',
+    need     : cols[19] || '',
+  };
+}
 
+// ============================================================
+// FETCH DATA FROM GOOGLE SHEETS
+// ============================================================
+async function fetchData() {
+  setSyncState('loading', 'กำลังอัปเดต...');
+  try {
+    const res = await fetch(CSV_URL, { cache: 'no-store' });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const text = await res.text();
+    const rows = parseCSV(text);
+    const data = rows.slice(1).map(mapRow).filter(Boolean); // skip header row
+    if (data.length === 0) throw new Error('ไม่มีข้อมูล');
+
+    rawData  = data;
+    filtered = [...rawData];
+    page     = 1;
+
+    renderAll();
+    const now = new Date();
+    const timeStr = now.toLocaleTimeString('th-TH', { hour:'2-digit', minute:'2-digit', second:'2-digit' });
+    document.getElementById('lastUpdated').textContent = `🔄 อัปเดต ${timeStr}`;
+    setSyncState('ok', `Live · ${rawData.length} รายการ`);
+  } catch (err) {
+    console.error('Fetch error:', err);
+    setSyncState('error', 'โหลดไม่สำเร็จ — ลองใหม่ใน ' + REFRESH_SEC + 's');
+    // ถ้า rawData ว่างให้แสดง placeholder
+    if (rawData.length === 0) showLoadError(err.message);
+  }
+}
+
+function setSyncState(state, label) {
+  const pill = document.getElementById('syncPill');
+  pill.className = 'sync-pill' + (state !== 'ok' ? ' ' + state : '');
+  document.getElementById('syncLabel').textContent = label;
+}
+
+function showLoadError(msg) {
+  document.getElementById('tableBody').innerHTML =
+    `<tr><td colspan="13" style="text-align:center;padding:40px;color:#dc2626">
+       ⚠️ โหลดข้อมูลไม่สำเร็จ: ${msg}<br>
+       <small style="color:#94a3b8">ตรวจสอบว่า Google Sheet เปิดเป็น Public</small>
+     </td></tr>`;
+}
+
+// ============================================================
+// RENDER ALL — KPI, CHARTS, TABLE
+// ============================================================
+function renderAll() {
+  const n = rawData.length;
+  if (n === 0) return;
+
+  const totalCam   = rawData.reduce((s,r)=>s+r.total,0);
+  const workingCam = rawData.reduce((s,r)=>s+r.working,0);
+  const brokenCam  = rawData.reduce((s,r)=>s+r.broken,0);
+  const workPct    = totalCam ? Math.round(workingCam/totalCam*100) : 0;
+  const brokPct    = totalCam ? Math.round(brokenCam/totalCam*100)  : 0;
+
+  // KPI
+  document.getElementById('kpiSchools').textContent    = n;
+  document.getElementById('kpiTotal').textContent      = totalCam;
+  document.getElementById('avgCam').textContent        = (totalCam/n).toFixed(1);
+  document.getElementById('kpiWorking').textContent    = workingCam;
+  document.getElementById('kpiWorkingPct').textContent = workPct+'%';
+  document.getElementById('kpiBroken').textContent     = brokenCam;
+  document.getElementById('kpiBrokenPct').textContent  = brokPct+'%';
+  document.getElementById('progressWorking').style.width = workPct+'%';
+  document.getElementById('progressBroken').style.width  = brokPct+'%';
+
+  // Status trio
+  const mY = rawData.filter(r=>r.mobile==='ใช่').length;
+  const nY = rawData.filter(r=>r.internet==='ใช่').length;
+  const aY = rawData.filter(r=>r.admin==='ใช่').length;
+  document.getElementById('statusMobile').textContent = Math.round(mY/n*100)+'%';
+  document.getElementById('statusNet').textContent    = Math.round(nY/n*100)+'%';
+  document.getElementById('statusAdmin').textContent  = Math.round(aY/n*100)+'%';
+
+  // District filter dropdown (re-populate)
+  populateDistrictFilter();
+
+  // Charts
+  renderCharts();
+  renderBars();
+  renderTable();
+}
+
+// ============================================================
+// CHARTS
+// ============================================================
+Chart.defaults.color        = '#64748b';
+Chart.defaults.font.family  = "'Sarabun', sans-serif";
+Chart.defaults.font.size    = 12.5;
+
+function destroyChart(id) {
+  if (charts[id]) { charts[id].destroy(); delete charts[id]; }
+}
+
+function renderCharts() {
+  const distWorking = districts.map(d=>rawData.filter(r=>r.district===d).reduce((s,r)=>s+r.working,0));
+  const distBroken  = districts.map(d=>rawData.filter(r=>r.district===d).reduce((s,r)=>s+r.broken,0));
+
+  // District bar
+  destroyChart('district');
+  charts.district = new Chart(document.getElementById('chartDistrict'),{
+    type:'bar',
+    data:{
+      labels: districts,
+      datasets:[
+        {label:'ใช้งานได้', data:distWorking, backgroundColor:'rgba(5,150,105,.75)', borderRadius:{topLeft:5,topRight:5}, borderSkipped:false},
+        {label:'ชำรุด',     data:distBroken,  backgroundColor:'rgba(220,38,38,.65)',  borderRadius:{topLeft:5,topRight:5}, borderSkipped:false},
+      ]
+    },
+    options:{
+      responsive:true,
+      plugins:{
+        legend:{position:'bottom',labels:{boxWidth:11,padding:18,font:{size:12.5}}},
+        tooltip:{mode:'index',intersect:false}
+      },
+      scales:{
+        x:{grid:{display:false},ticks:{color:'#64748b'}},
+        y:{grid:{color:'rgba(0,0,0,.05)'},ticks:{color:'#64748b'}}
+      }
+    }
+  });
+
+  // Size donut
+  const sizes={'เล็ก':0,'กลาง':0,'ใหญ่':0};
+  rawData.forEach(r=>{if(sizes[r.size]!==undefined)sizes[r.size]++;});
+  destroyChart('size');
+  charts.size = new Chart(document.getElementById('chartSize'),{
+    type:'doughnut',
+    data:{
+      labels:['โรงเรียนเล็ก','โรงเรียนกลาง','โรงเรียนใหญ่'],
+      datasets:[{
+        data:Object.values(sizes),
+        backgroundColor:['#bfdbfe','#6ee7b7','#fde68a'],
+        borderColor:['#1a56db','#059669','#d97706'],
+        borderWidth:2, hoverOffset:8
+      }]
+    },
+    options:{
+      responsive:true,
+      plugins:{
+        legend:{position:'bottom',labels:{boxWidth:12,padding:16,font:{size:12.5}}},
+        tooltip:{callbacks:{label:c=>`${c.label}: ${c.raw} รร. (${Math.round(c.raw/rawData.length*100)}%)`}}
+      },
+      cutout:'65%'
+    }
+  });
+
+  // Recorder horizontal bar
+  const recorders={};
+  rawData.forEach(r=>{recorders[r.recorder]=(recorders[r.recorder]||0)+1;});
+  const recLabels=Object.keys(recorders).sort((a,b)=>recorders[b]-recorders[a]);
+  const recColors=['#1a56db','#059669','#d97706','#7c3aed','#0891b2'];
+  destroyChart('recorder');
+  charts.recorder = new Chart(document.getElementById('chartRecorder'),{
+    type:'bar',
+    data:{
+      labels:recLabels,
+      datasets:[{
+        label:'จำนวนโรงเรียน',
+        data:recLabels.map(k=>recorders[k]),
+        backgroundColor:recLabels.map((_,i)=>recColors[i%recColors.length]+'bb'),
+        borderRadius:6,
+      }]
+    },
+    options:{
+      indexAxis:'y', responsive:true,
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>`${c.raw} รร.`}}},
+      scales:{
+        x:{grid:{color:'rgba(0,0,0,.05)'},ticks:{color:'#64748b'}},
+        y:{grid:{display:false},ticks:{color:'#334155',font:{size:13}}}
+      }
+    }
+  });
+}
+
+// ============================================================
+// PROGRESS BARS (duration / district count / problems / needs)
+// ============================================================
+function renderBars() {
+  const n = rawData.length;
+
+  // Duration
+  const durations={'น้อยกว่า 7 วัน':0,'7–15 วัน':0,'16–30 วัน':0,'มากกว่า 30 วัน':0};
+  rawData.forEach(r=>{if(durations[r.duration]!==undefined)durations[r.duration]++;});
+  const maxD = Math.max(...Object.values(durations),1);
+  const durBorder=['#1a56db','#059669','#d97706','#dc2626'];
+  document.getElementById('durationList').innerHTML =
+    Object.entries(durations).map(([k,v],i)=>`
+      <div class="bar-item">
+        <div class="bar-row-label">
+          <span class="name">${k}</span>
+          <span class="count">${v} รร. (${Math.round(v/n*100)}%)</span>
+        </div>
+        <div class="bar-track">
+          <div class="bar-fill" style="width:${Math.round(v/maxD*100)}%;background:${durBorder[i]}80;border:1px solid ${durBorder[i]}"></div>
+        </div>
+      </div>`).join('');
+
+  // District count
+  const distCounts = districts.map(d=>rawData.filter(r=>r.district===d).length);
+  const maxDC = Math.max(...distCounts,1);
+  document.getElementById('distCountList').innerHTML =
+    districts.map((d,i)=>`
+      <div class="bar-item">
+        <div class="bar-row-label">
+          <span class="name">${d}</span><span class="count">${distCounts[i]} รร.</span>
+        </div>
+        <div class="bar-track">
+          <div class="bar-fill" style="width:${Math.round(distCounts[i]/maxDC*100)}%;background:${dColors[i]}99"></div>
+        </div>
+      </div>`).join('');
+
+  // Problems
+  const problems={};
+  rawData.forEach(r=>{
+    (r.problem||'').split(',').forEach(p=>{
+      const t=p.trim(); if(t&&t!=='อื่น ๆ') problems[t]=(problems[t]||0)+1;
+    });
+  });
+  const probSorted=Object.entries(problems).sort((a,b)=>b[1]-a[1]);
+  const maxP=probSorted[0]?.[1]||1;
+  document.getElementById('problemList').innerHTML =
+    probSorted.map(([k,v])=>`
+      <div class="bar-item">
+        <div class="bar-row-label">
+          <span class="name">${k}</span><span class="count">${v} รร. (${Math.round(v/n*100)}%)</span>
+        </div>
+        <div class="bar-track">
+          <div class="bar-fill" style="width:${Math.round(v/maxP*100)}%;background:#dc262680"></div>
+        </div>
+      </div>`).join('');
+
+  // Needs
+  const needs={};
+  rawData.forEach(r=>{
+    (r.need||'').split(',').forEach(p=>{
+      const t=p.trim(); if(t) needs[t]=(needs[t]||0)+1;
+    });
+  });
+  const needsSorted=Object.entries(needs).sort((a,b)=>b[1]-a[1]);
+  const maxN=needsSorted[0]?.[1]||1;
+  document.getElementById('needsList').innerHTML =
+    needsSorted.map(([k,v])=>`
+      <div class="bar-item">
+        <div class="bar-row-label">
+          <span class="name">${k}</span><span class="count">${v} รร. (${Math.round(v/n*100)}%)</span>
+        </div>
+        <div class="bar-track">
+          <div class="bar-fill" style="width:${Math.round(v/maxN*100)}%;background:#7c3aed80"></div>
+        </div>
+      </div>`).join('');
+}
+
+// ============================================================
+// TABLE
+// ============================================================
 function chip(val){
-  if(val==='ใช่') return `<span class="chip yes">✓ ใช่</span>`;
+  if(val==='ใช่')    return `<span class="chip yes">✓ ใช่</span>`;
   if(val==='ไม่ใช่') return `<span class="chip no">✗ ไม่</span>`;
   return `<span class="chip na">–</span>`;
 }
@@ -942,93 +1016,140 @@ function needChips(str){
 }
 
 function renderTable(){
-  const start=(page-1)*ROWS;
-  const slice=filtered.slice(start,start+ROWS);
-  const tbody=document.getElementById('tableBody');
-  tbody.innerHTML='';
+  const start = (page-1)*ROWS;
+  const slice = filtered.slice(start, start+ROWS);
+  const tbody = document.getElementById('tableBody');
+  tbody.innerHTML = '';
   if(!slice.length){
     tbody.innerHTML=`<tr><td colspan="13" style="text-align:center;color:#94a3b8;padding:32px">ไม่พบข้อมูล</td></tr>`;
-    return;
+  } else {
+    slice.forEach((r,i)=>{
+      tbody.innerHTML+=`
+        <tr>
+          <td style="color:#94a3b8;font-size:12px">${start+i+1}</td>
+          <td class="school-name">${r.school}</td>
+          <td style="color:#475569">${r.district}</td>
+          <td><span class="chip size">${r.size}</span></td>
+          <td class="num total">${r.total}</td>
+          <td class="num good">${r.working}</td>
+          <td class="num ${r.broken>0?'bad':'good'}">${r.broken}</td>
+          <td style="color:#475569;font-size:12.5px">${r.recorder}</td>
+          ${[r.mobile,r.internet,r.admin].map(v=>chip(v)).map(c=>`<td>${c}</td>`).join('')}
+          <td>${probChips(r.problem)}</td>
+          <td>${needChips(r.need)}</td>
+        </tr>`;
+    });
   }
-  slice.forEach((r,i)=>{
-    tbody.innerHTML+=`
-      <tr>
-        <td style="color:#94a3b8;font-size:12px">${start+i+1}</td>
-        <td class="school-name">${r.school}</td>
-        <td style="color:#475569">${r.district}</td>
-        <td><span class="chip size">${r.size}</span></td>
-        <td class="num total">${r.total}</td>
-        <td class="num good">${r.working}</td>
-        <td class="num ${r.broken>0?'bad':'good'}">${r.broken}</td>
-        <td style="color:#475569;font-size:12.5px">${r.recorder}</td>
-        ${[r.mobile,r.internet,r.admin].map(v=>chip(v)).map(c=>`<td>${c}</td>`).join('')}
-        <td>${probChips(r.problem)}</td>
-        <td>${needChips(r.need)}</td>
-      </tr>`;
-  });
-  const total=filtered.length;
-  const totalPages=Math.ceil(total/ROWS);
-  document.getElementById('pageInfo').textContent=
-    `แสดง ${start+1}–${Math.min(start+ROWS,total)} จาก ${total} รายการ`;
+  const total=filtered.length, totalPages=Math.ceil(total/ROWS);
+  document.getElementById('pageInfo').textContent =
+    `แสดง ${Math.min(start+1,total)}–${Math.min(start+ROWS,total)} จาก ${total} รายการ`;
   const pag=document.getElementById('pagination');
   pag.innerHTML='';
-  if(totalPages>1){
-    for(let p2=1;p2<=totalPages;p2++){
-      pag.innerHTML+=`<button class="page-btn${p2===page?' active':''}" onclick="goPage(${p2})">${p2}</button>`;
-    }
+  for(let p2=1;p2<=totalPages;p2++){
+    pag.innerHTML+=`<button class="page-btn${p2===page?' active':''}" onclick="goPage(${p2})">${p2}</button>`;
   }
 }
 
 function goPage(p2){
-  page=p2;
-  renderTable();
+  page=p2; renderTable();
   document.querySelector('.table-wrap').scrollIntoView({behavior:'smooth',block:'nearest'});
 }
 
+// ============================================================
+// FILTER
+// ============================================================
+function populateDistrictFilter(){
+  const sel=document.getElementById('filterDistrict');
+  const cur=sel.value;
+  sel.innerHTML='<option value="">🗺 ทุกอำเภอ</option>';
+  districts.filter(d=>rawData.some(r=>r.district===d))
+    .forEach(d=>{sel.innerHTML+=`<option value="${d}">${d}</option>`;});
+  sel.value=cur;
+}
+
 function doFilter(){
-  const q=document.getElementById('searchBox').value.toLowerCase();
-  const dist=document.getElementById('filterDistrict').value;
-  const size=document.getElementById('filterSize').value;
-  const prob=document.getElementById('filterProblem').value;
-  filtered=rawData.filter(r=>{
-    if(q&&!r.school.toLowerCase().includes(q))return false;
-    if(dist&&r.district!==dist)return false;
-    if(size&&r.size!==size)return false;
-    if(prob&&!r.problem.includes(prob))return false;
+  const q    = document.getElementById('searchBox').value.toLowerCase();
+  const dist = document.getElementById('filterDistrict').value;
+  const size = document.getElementById('filterSize').value;
+  const prob = document.getElementById('filterProblem').value;
+  filtered = rawData.filter(r=>{
+    if(q    && !r.school.toLowerCase().includes(q)) return false;
+    if(dist && r.district!==dist)                    return false;
+    if(size && r.size!==size)                        return false;
+    if(prob && !r.problem.includes(prob))            return false;
     return true;
   });
-  page=1;
-  renderTable();
+  page=1; renderTable();
 }
 
 ['searchBox','filterDistrict','filterSize','filterProblem'].forEach(id=>{
-  document.getElementById(id).addEventListener('input',doFilter);
+  document.getElementById(id).addEventListener('input', doFilter);
   document.getElementById(id).addEventListener('change',doFilter);
 });
 
-renderTable();
+// ============================================================
+// AUTO-REFRESH COUNTDOWN
+// ============================================================
+function startCountdown(){
+  clearInterval(countdownID);
+  countdown = REFRESH_SEC;
+  const fill = document.getElementById('countdownFill');
+  countdownID = setInterval(()=>{
+    countdown--;
+    if(fill) fill.style.width = (countdown/REFRESH_SEC*100)+'%';
+    if(countdown <= 0){
+      clearInterval(countdownID);
+      fetchData().then(()=>startCountdown());
+    }
+  }, 1000);
+}
 
-// ── โหลดโลโก้ผ่าน fetch → blob URL (ไม่มีปัญหา CORS ขณะแสดงผล) ──
+// ============================================================
+// INIT
+// ============================================================
+// ── โหลดโลโก้ nma6.go.th ──────────────────────────────────
 (function loadLogo() {
-  const LOGO_URL = 'https://www.nma6.go.th/th/wp-content/uploads/2026/03/512x512-2.png';
-  const img = document.getElementById('logoImg');
+  const LOGO = 'https://www.nma6.go.th/th/wp-content/uploads/2026/03/512x512-2.png';
+  const img  = document.getElementById('logoImg');
   if (!img) return;
-  // ลอง fetch แบบ no-cors เพื่อสร้าง blob URL
-  fetch(LOGO_URL)
-    .then(r => {
-      if (!r.ok) throw new Error('HTTP ' + r.status);
-      return r.blob();
-    })
-    .then(blob => {
-      img.src = URL.createObjectURL(blob);
-      img.style.cssText = 'width:100%;height:100%;object-fit:contain;display:block;';
-    })
+
+  // วิธีที่ 1: fetch → blob URL (ไม่ติด CORS ขณะแสดงผล)
+  fetch(LOGO, { mode: 'cors', cache: 'force-cache' })
+    .then(r => { if (!r.ok) throw r; return r.blob(); })
+    .then(blob => { img.src = URL.createObjectURL(blob); })
     .catch(() => {
-      // fallback: ใช้ src ตรง (ถ้า server อนุญาต)
-      img.src = LOGO_URL;
-      img.style.cssText = 'width:100%;height:100%;object-fit:contain;display:block;';
+      // วิธีที่ 2: ใช้ no-cors workaround ผ่าน Image object โดยตรง
+      const tempImg = new Image();
+      tempImg.crossOrigin = '';
+      tempImg.onload  = () => { img.src = tempImg.src; };
+      tempImg.onerror = () => {
+        // วิธีที่ 3: fallback ใส่ src ตรง (ได้ผลบน GitHub Pages)
+        img.src = LOGO;
+        img.onerror = () => {
+          // วิธีที่ 4: SVG fallback กล้อง CCTV
+          document.getElementById('logoWrap').innerHTML = `
+            <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" style="width:85%;height:85%">
+              <rect x="6" y="20" width="36" height="24" rx="5" fill="#1a56db"/>
+              <circle cx="42" cy="32" r="9" fill="#0f3a8a" stroke="#1a56db" stroke-width="1.5"/>
+              <circle cx="42" cy="32" r="5" fill="#1e4fc2"/>
+              <circle cx="42" cy="32" r="2.8" fill="#0a1f5c"/>
+              <circle cx="40.5" cy="30.5" r="1.1" fill="white" opacity="0.6"/>
+              <circle cx="13" cy="27" r="2.2" fill="#00e676"/>
+              <line x1="20" y1="26" x2="20" y2="38" stroke="#4d7ede" stroke-width="1.5" stroke-linecap="round"/>
+              <line x1="25" y1="26" x2="25" y2="38" stroke="#4d7ede" stroke-width="1.5" stroke-linecap="round"/>
+              <line x1="30" y1="26" x2="30" y2="38" stroke="#4d7ede" stroke-width="1.5" stroke-linecap="round"/>
+              <rect x="16" y="44" width="14" height="4" rx="2" fill="#0f3a8a"/>
+              <rect x="21" y="48" width="4" height="7" rx="2" fill="#0f3a8a"/>
+              <rect x="14" y="54" width="20" height="3" rx="1.5" fill="#0a1f5c"/>
+              <path d="M50 22 Q56 28 50 34" stroke="#60a5fa" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+            </svg>`;
+        };
+      };
+      tempImg.src = LOGO;
     });
 })();
+
+fetchData().then(()=>startCountdown());
 </script>
 </body>
 </html>
